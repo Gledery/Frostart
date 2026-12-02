@@ -203,8 +203,8 @@
     opacity: 1;
     transform: translateY(0) scale(1);
     visibility: visible;
-    backdrop-filter: var(--glass-elevated-filter);
-    -webkit-backdrop-filter: var(--glass-elevated-filter);
+    backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
+    -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
 }
 
 .settings-search-result {
@@ -1037,8 +1037,8 @@
     visibility: visible;
     transform: none;
     filter: none;
-    backdrop-filter: var(--glass-elevated-filter);
-    -webkit-backdrop-filter: var(--glass-elevated-filter);
+    backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
+    -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
 }
 
 .select-option {

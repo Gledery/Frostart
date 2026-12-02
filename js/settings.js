@@ -28,9 +28,9 @@ const SettingsManager = {
         darkBaseColor: '',
         // 角落颜文字开关
         kaomoji: true,
-        blur: 8,
+        blur: 20,
         opacity: 100,
-        saturation: 150,
+        saturation: 180,
         iconSize: 72,
         borderRadius: 24,
         iconBgOpacity: 85,

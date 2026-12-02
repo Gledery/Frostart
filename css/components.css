@@ -104,8 +104,8 @@
     border: var(--border-glass);
     /* 毛玻璃：底色 + 背景模糊 + 饱和度 */
     background-color: var(--bg-primary);
-    backdrop-filter: saturate(var(--saturation-amount)) blur(calc(var(--blur-amount) * 1.6));
-    -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(calc(var(--blur-amount) * 1.6));
+    backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
+    -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
     opacity: 0;
     transform: translateY(8px) scale(0.95);
     pointer-events: none;
@@ -393,8 +393,8 @@ body.hide-shortcut-names .shortcut-item {
     font-weight: 500;
     color: var(--text-primary);
     background-color: var(--bg-primary);
-    backdrop-filter: saturate(var(--saturation-amount)) blur(calc(var(--blur-amount) * 2));
-    -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(calc(var(--blur-amount) * 2));
+    backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
+    -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
     border: var(--border-glass);
     box-shadow: var(--shadow-lg);
     opacity: 0;
