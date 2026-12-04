@@ -232,8 +232,8 @@
     background: color-mix(in srgb, var(--text-primary) 85%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: none;
-    box-shadow: var(--shadow-xl);
+    border: 1px solid var(--border-glass);
+    box-shadow: var(--shadow-xl), var(--glass-edge-glow);
     z-index: 999;
     pointer-events: none;
     opacity: 0;

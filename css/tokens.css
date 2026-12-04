@@ -118,7 +118,7 @@
     inherits: true;
     initial-value: rgba(255, 255, 255, 0.68);
 }
-/* 玻璃内缘高光的四个颜色分量：泛光左上 / 右下 / 标准漫射 / 浮层漫射，
+/* 玻璃边缘泛光的四个颜色分量：左上受光 / 右下弱受光 / 标准漫射 / 浮层漫射，
    阴影几何两主题一致，注册后由 :root transition 随主题插值 */
 @property --edge-glow-c1 {
     syntax: '<color>';
@@ -182,7 +182,7 @@
     /* 玻璃底色基础 alpha（模糊度只作用于背景） */
     --bg-base-alpha: 0.7;
     --saturation-amount: 180%;
-    /* 玻璃内缘高光：几何固定（对角泛光左上强右下弱 + 内漫射），颜色分量随主题过渡 */
+    /* 玻璃边缘泛光：几何固定（对角受光左上强右下弱 + 内漫射），颜色分量随主题过渡 */
     --glass-edge-glow:
         inset 1px 1px 1px -0.5px var(--edge-glow-c1),
         inset -1px -1px 1px -0.5px var(--edge-glow-c2),
@@ -318,11 +318,11 @@
     --bg-active: rgba(255, 255, 255, 0.15);
     --border-glass: rgba(255, 255, 255, 0.2);
     --border-surface: rgb(131 131 145 / 0.22);
-    /* 深色下玻璃表面本身偏暗，泛光与漫射大幅收敛 */
-    --edge-glow-c1: rgba(255, 255, 255, 0.06);
-    --edge-glow-c2: rgba(255, 255, 255, 0.03);
-    --edge-glow-c3: rgba(255, 255, 255, 0.02);
-    --edge-glow-c4: rgba(255, 255, 255, 0.03);
+    /* 深色玻璃泛光：低于浅色但保持可感知（界面噪声小，容得下更亮的光） */
+    --edge-glow-c1: rgba(255, 255, 255, 0.12);
+    --edge-glow-c2: rgba(255, 255, 255, 0.05);
+    --edge-glow-c3: rgba(255, 255, 255, 0.06);
+    --edge-glow-c4: rgba(255, 255, 255, 0.08);
     --text-primary: #f0f0f8;
     --text-secondary: #b8b8c8;
     --text-muted: #888898;

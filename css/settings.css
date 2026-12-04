@@ -328,9 +328,12 @@
     color: var(--text-secondary);
     white-space: nowrap;
     cursor: pointer;
+    border: 1px solid transparent;
     transition:
         color var(--time-fast) var(--easing-standard),
         background-color var(--time-fast) var(--easing-standard),
+        border-color var(--time-fast) var(--easing-standard),
+        box-shadow var(--time-fast) var(--easing-standard),
         transform var(--time-fast) var(--easing-standard);
 }
 
@@ -343,18 +346,12 @@
     transform: scale(0.85);
 }
 
+/* 选中态：accent 药丸 + 白字，泛光与字体预设选中态一致 */
 .tab-btn.active {
     color: var(--text-on-accent);
     background-color: var(--accent-color);
-}
-
-.tab-btn.active:hover {
-    color: var(--text-on-accent);
-    background-color: color-mix(in srgb, var(--accent-color) 88%, white);
-}
-
-.tab-btn.active:active {
-    transform: scale(0.85);
+    border-color: var(--border-surface);
+    box-shadow: var(--glass-edge-glow);
 }
 
 /* =========================================
@@ -617,7 +614,8 @@
     padding: 20px;
     background-color: var(--bg-secondary);
     border-radius: var(--radius-md);
-    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-surface);
+    box-shadow: var(--shadow-sm), var(--glass-edge-glow);
 }
 
 .settings-group-card .setting-item {

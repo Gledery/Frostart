@@ -262,7 +262,8 @@
     padding: 12px;
     border-radius: var(--radius-sm);
     background-color: var(--bg-secondary);
-    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-surface);
+    box-shadow: var(--shadow-sm), var(--glass-edge-glow);
     transition:
         background-color var(--time-fast) var(--easing-standard),
         box-shadow var(--time-fast) var(--easing-standard);
@@ -589,6 +590,8 @@
     font-weight: 500;
     color: var(--text-secondary);
     background: var(--bg-secondary);
+    border: 1px solid var(--border-surface);
+    box-shadow: var(--glass-edge-glow);
     text-decoration: none;
     transition: transform var(--time-fast) var(--easing-standard),
                 color var(--time-fast) var(--easing-standard),
@@ -597,7 +600,7 @@
 
 .about-link-btn:hover {
     color: var(--accent-color);
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-color) 20%, transparent);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-color) 20%, transparent), var(--glass-edge-glow);
 }
 
 .about-link-btn svg {
@@ -606,9 +609,9 @@
     flex-shrink: 0;
 }
 
-/* about-link-btn 用在 <button> 上时的元素重置 */
+/* about-link-btn 用在 <button> 上时的元素重置（保留基类的边框） */
 button.about-link-btn {
-    border: none;
+    border: 1px solid var(--border-surface);
     font: inherit;
     cursor: pointer;
     -webkit-appearance: none;
