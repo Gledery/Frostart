@@ -28,7 +28,7 @@
     :root {
         --blur-amount: 20px;
         --glass-opacity: 1;
-        --bg-base-alpha: 0.6;
+        --bg-base-alpha: 0.7;
         --icon-stroke: 2;
         --saturation-amount: 180%;
 
@@ -50,8 +50,17 @@
     @media (prefers-color-scheme: light) {
         :root {
             --bg-primary: rgba(255, 255, 255, var(--bg-base-alpha));
-            --bg-secondary: rgba(255, 255, 255, calc(var(--bg-base-alpha) * 0.85));
-            --border-glass: 2px solid rgba(255, 255, 255, 0.3);
+            --bg-secondary: rgba(255, 255, 255, calc(var(--bg-base-alpha) * 0.7));
+            --border-glass: 1px solid rgba(255, 255, 255, 0.45);
+            --border-surface: 1px solid rgb(131 131 145 / 0.26);
+            --glass-edge-glow:
+                inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.34),
+                inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.14),
+                inset 0 0 10px rgba(255, 255, 255, 0.6);
+            --glass-edge-glow-elevated:
+                inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.34),
+                inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.14),
+                inset 0 0 14px rgba(255, 255, 255, 0.62);
             --text-primary: #1a1a2a;
             --text-secondary: #4a4a5a;
             --text-muted: #6a6a7a;
@@ -68,7 +77,16 @@
             --surface-dark-base: #2b2e34;
             --bg-primary: color-mix(in srgb, color-mix(in srgb, var(--surface-dark-base) 97%, white) calc(var(--bg-base-alpha) * 100%), transparent);
             --bg-secondary: rgba(131, 131, 145, 0.14);
-            --border-glass: 2px solid rgba(255, 255, 255, 0.12);
+            --border-glass: 1px solid rgba(255, 255, 255, 0.2);
+            --border-surface: 1px solid rgb(131 131 145 / 0.22);
+            --glass-edge-glow:
+                inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.06),
+                inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.03),
+                inset 0 0 10px rgba(255, 255, 255, 0.02);
+            --glass-edge-glow-elevated:
+                inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.06),
+                inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.03),
+                inset 0 0 14px rgba(255, 255, 255, 0.03);
             --text-primary: #f0f0f8;
             --text-secondary: #b8b8c8;
             --text-muted: #888898;
@@ -176,6 +194,7 @@
         backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
         -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
         border: var(--border-glass);
+        box-shadow: var(--glass-edge-glow);
         opacity: var(--glass-opacity);
         --enter-target-opacity: var(--glass-opacity);
     }

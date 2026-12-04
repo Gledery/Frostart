@@ -118,6 +118,38 @@
     inherits: true;
     initial-value: rgba(255, 255, 255, 0.68);
 }
+/* 玻璃内缘高光的四个颜色分量：泛光左上 / 右下 / 标准漫射 / 浮层漫射，
+   阴影几何两主题一致，注册后由 :root transition 随主题插值 */
+@property --edge-glow-c1 {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgba(255, 255, 255, 0.34);
+}
+@property --edge-glow-c2 {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgba(255, 255, 255, 0.14);
+}
+@property --edge-glow-c3 {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgba(255, 255, 255, 0.6);
+}
+@property --edge-glow-c4 {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgba(255, 255, 255, 0.62);
+}
+@property --border-glass {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgba(255, 255, 255, 0.45);
+}
+@property --border-surface {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgb(131 131 145 / 0.26);
+}
 
 :root {
     /* 主题色变化统一 0.8s 平滑，与壁纸层 --wp-* 过渡同时长同缓动 */
@@ -133,7 +165,13 @@
         --divider-color var(--time-slow) ease,
         --icon-bg var(--time-slow) ease,
         --slider-track var(--time-slow) ease,
-        --surface-menu var(--time-slow) ease;
+        --surface-menu var(--time-slow) ease,
+        --edge-glow-c1 var(--time-slow) ease,
+        --edge-glow-c2 var(--time-slow) ease,
+        --edge-glow-c3 var(--time-slow) ease,
+        --edge-glow-c4 var(--time-slow) ease,
+        --border-glass var(--time-slow) ease,
+        --border-surface var(--time-slow) ease;
     /* 主题切换窗口时长（毫秒，无单位数值，由 JS 读取后 setTimeout）：
        base.css 的 theme-switching 类在此窗口内禁用元素自己的颜色过渡，
        时长须略长于上方 0.8s 变量插值过渡，让收尾落在过渡完成之后 */
@@ -144,6 +182,15 @@
     /* 玻璃底色基础 alpha（模糊度只作用于背景） */
     --bg-base-alpha: 0.7;
     --saturation-amount: 180%;
+    /* 玻璃内缘高光：几何固定（对角泛光左上强右下弱 + 内漫射），颜色分量随主题过渡 */
+    --glass-edge-glow:
+        inset 1px 1px 1px -0.5px var(--edge-glow-c1),
+        inset -1px -1px 1px -0.5px var(--edge-glow-c2),
+        inset 0 0 10px var(--edge-glow-c3);
+    --glass-edge-glow-elevated:
+        inset 1px 1px 1px -0.5px var(--edge-glow-c1),
+        inset -1px -1px 1px -0.5px var(--edge-glow-c2),
+        inset 0 0 14px var(--edge-glow-c4);
     --icon-size: 72px;
     --icon-max-width: 960px;
     /* UI 图标描边宽度（配合 icons/ui-sprite.svg 的 .icon 类） */
@@ -183,6 +230,11 @@
     --kaomoji-bg: rgba(255, 255, 255, var(--bg-base-alpha));
     --kaomoji-bg-hover: rgba(255, 255, 255, calc(var(--bg-base-alpha) * 0.85));
     --kaomoji-border: 2px solid rgba(255, 255, 255, 0.3);
+    /* 颜文字表面固定浅色，边缘高光不随深色主题翻转 */
+    --kaomoji-edge-glow:
+        inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.34),
+        inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.14),
+        inset 0 0 10px rgba(255, 255, 255, 0.6);
     --kaomoji-text: #1a1a2a;
     /* 设置搜索框高度（结果浮层圆角 = 该值 / 2） */
     --settings-search-height: 44px;
@@ -228,7 +280,12 @@
     --bg-secondary: rgba(255, 255, 255, calc(var(--bg-base-alpha) * 0.7));
     --bg-hover: rgba(0, 0, 0, 0.05);
     --bg-active: rgba(0, 0, 0, 0.1);
-    --border-glass: 2px solid rgba(255, 255, 255, 0.3);
+    --border-glass: rgba(255, 255, 255, 0.45);
+    --border-surface: rgb(131 131 145 / 0.26);
+    --edge-glow-c1: rgba(255, 255, 255, 0.34);
+    --edge-glow-c2: rgba(255, 255, 255, 0.14);
+    --edge-glow-c3: rgba(255, 255, 255, 0.6);
+    --edge-glow-c4: rgba(255, 255, 255, 0.62);
     --text-primary: #1a1a2a;
     --text-secondary: #4a4a5a;
     --text-muted: #6a6a7a;
@@ -259,7 +316,13 @@
     --bg-secondary: rgba(131, 131, 145, 0.14);
     --bg-hover: rgba(255, 255, 255, 0.08);
     --bg-active: rgba(255, 255, 255, 0.15);
-    --border-glass: 2px solid rgba(255, 255, 255, 0.12);
+    --border-glass: rgba(255, 255, 255, 0.2);
+    --border-surface: rgb(131 131 145 / 0.22);
+    /* 深色下玻璃表面本身偏暗，泛光与漫射大幅收敛 */
+    --edge-glow-c1: rgba(255, 255, 255, 0.06);
+    --edge-glow-c2: rgba(255, 255, 255, 0.03);
+    --edge-glow-c3: rgba(255, 255, 255, 0.02);
+    --edge-glow-c4: rgba(255, 255, 255, 0.03);
     --text-primary: #f0f0f8;
     --text-secondary: #b8b8c8;
     --text-muted: #888898;

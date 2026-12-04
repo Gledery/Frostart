@@ -261,7 +261,8 @@ html.wp-instant,
     background-color: var(--bg-primary);
     backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
     -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
-    border: var(--border-glass);
+    border: 1px solid var(--border-glass);
+    box-shadow: var(--glass-edge-glow);
     opacity: var(--glass-opacity);
     --enter-target-opacity: var(--glass-opacity);
 }

@@ -33,7 +33,7 @@
     padding: 0 6px;
     position: relative;
     border-radius: var(--search-radius);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-md), var(--glass-edge-glow);
     opacity: 0;
     animation: enter-fade-up var(--time-slow) var(--easing-enter) forwards;
     animation-delay: 0.3s;
@@ -46,18 +46,18 @@
 @media (hover: hover) {
     .search-box:hover {
         transform: translateY(-2px);
-        box-shadow: var(--shadow-lg);
+        box-shadow: var(--shadow-lg), var(--glass-edge-glow);
     }
 }
 
 .search-box:active {
     transform: scale(0.9);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-sm), var(--glass-edge-glow);
 }
 
 .search-box:focus-within {
     transform: translateY(-2px);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 18%, transparent), var(--shadow-xl);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 18%, transparent), var(--shadow-xl), var(--glass-edge-glow);
 }
 
 .search-engine-indicator {
@@ -100,8 +100,8 @@
     gap: 6px;
     padding: 10px;
     border-radius: var(--radius-md);
-    box-shadow: var(--shadow-xl);
-    border: var(--border-glass);
+    box-shadow: var(--shadow-xl), var(--glass-edge-glow-elevated);
+    border: 1px solid var(--border-glass);
     /* 毛玻璃：底色 + 背景模糊 + 饱和度 */
     background-color: var(--bg-primary);
     backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
@@ -248,7 +248,7 @@ body.hide-shortcut-names .shortcut-item {
     background-color: var(--icon-bg);
     backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
     -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
-    border: var(--border-glass);
+    border: 1px solid var(--border-glass);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -312,7 +312,7 @@ body.hide-shortcut-names .shortcut-item {
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-md), var(--glass-edge-glow);
     transition:
         transform var(--time-fast) var(--easing-standard),
         background-color var(--time-fast) var(--easing-standard);
@@ -395,8 +395,8 @@ body.hide-shortcut-names .shortcut-item {
     background-color: var(--bg-primary);
     backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
     -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
-    border: var(--border-glass);
-    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border-glass);
+    box-shadow: var(--shadow-lg), var(--glass-edge-glow);
     opacity: 0;
     transform: translateY(20px) scale(0.92);
     transition:
@@ -458,7 +458,7 @@ body.hide-shortcut-names .shortcut-item {
     max-width: 420px;
     padding: 32px;
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-xl);
+    box-shadow: var(--shadow-xl), var(--glass-edge-glow-elevated);
     transform: scale(0.9) translateY(20px);
     transition: transform var(--time-slow) var(--easing-elastic);
 }
@@ -508,7 +508,7 @@ body.hide-shortcut-names .shortcut-item {
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
-    border: var(--border-glass);
+    border: 1px solid var(--border-surface);
     flex-shrink: 0;
 }
 
@@ -637,7 +637,7 @@ body.hide-shortcut-names .shortcut-item {
 .cancel-btn {
     background-color: var(--bg-secondary);
     color: var(--text-secondary);
-    border: var(--border-glass);
+    border: 1px solid var(--border-surface);
 }
 
 .cancel-btn:hover {
@@ -722,7 +722,7 @@ body.hide-shortcut-names .shortcut-item {
     min-width: 180px;
     padding: 6px;
     border-radius: var(--radius-md);
-    box-shadow: var(--shadow-xl);
+    box-shadow: var(--shadow-xl), var(--glass-edge-glow-elevated);
     opacity: 0;
     transform: scale(0.92) translateY(-4px);
     transform-origin: top left;
@@ -878,7 +878,7 @@ body.hide-shortcut-names .shortcut-item {
     backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
     -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
     border: var(--kaomoji-border);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-sm), var(--kaomoji-edge-glow);
     transition: transform 0.3s ease, background-color 0.25s ease;
     transform: scale(1);
     /* 颜文字本体固定字体，永远与 PhasWer 主站保持一致，不受用户自定义字体影响 */
@@ -909,7 +909,7 @@ body.hide-shortcut-names .shortcut-item {
     backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
     -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
     border: var(--kaomoji-border);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-sm), var(--kaomoji-edge-glow);
     font-size: 14px;
     line-height: 1.5;
     color: var(--kaomoji-text);

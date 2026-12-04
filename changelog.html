@@ -28,8 +28,8 @@
             backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
             -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
             border-radius: 75px;
-            box-shadow: var(--shadow-xl);
-            border: var(--border-glass);
+            box-shadow: var(--shadow-xl), var(--glass-edge-glow);
+            border: 1px solid var(--border-glass);
             opacity: 0;
             animation: enter-fade-up var(--time-slow) var(--easing-enter) forwards;
         }
@@ -99,7 +99,7 @@
             overscroll-behavior: contain;
             padding: 12px 18px;
             border-radius: var(--radius-lg);
-            border: var(--border-glass);
+            border: 1px solid var(--border-surface);
             box-shadow: var(--shadow-inset);
             background: var(--bg-secondary);
         }
@@ -182,7 +182,7 @@
             margin-bottom: 12px;
             border-radius: var(--radius-md);
             overflow: hidden;
-            border: var(--border-glass);
+            border: 1px solid var(--border-surface);
             background: var(--bg-secondary);
             border-left: 5px solid var(--divider-color);
             transition: box-shadow var(--time-fast) ease;
