@@ -596,7 +596,7 @@
                         </div>
                     </div>
                     <div class="setting-item">
-                        <label class="setting-label" data-i18n="sc.radius">圆角</label>
+                        <label class="setting-label" data-i18n="sc.radius">图标圆角</label>
                         <div class="slider-container">
                             <input type="range" id="radius-slider" class="slider" min="0" max="40" value="24">
                             <span class="slider-value" id="radius-value">24px</span>
@@ -619,13 +619,25 @@
                                 <button class="option-btn option-btn--mini" data-width-unit="%">%</button>
                             </div>
                         </div>
+                        <div class="setting-hint" data-i18n="sc.areaWidthHint">限制图标区域的水平范围，可切换使用 px 或百分比测量</div>
                     </div>
                     <div class="setting-item">
+                        <div class="switch-row">
+                            <span class="setting-label" data-i18n="sc.iconGlass">图标玻璃效果</span>
+                            <label class="switch">
+                                <input type="checkbox" id="icon-glass-toggle" checked>
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-hint" data-i18n="sc.iconGlassHint">开启后图标的背景将使用与其他元素相同的毛玻璃效果，可能需要更多性能</div>
+                    </div>
+                    <div class="setting-item" id="icon-bg-item">
                         <label class="setting-label" data-i18n="sc.bgOpacity">图标背景透明度</label>
                         <div class="slider-container">
                             <input type="range" id="icon-bg-slider" class="slider" min="0" max="100" value="85">
                             <span class="slider-value" id="icon-bg-value">85%</span>
                         </div>
+                        <div class="setting-hint" data-i18n="sc.bgOpacityHint">调整纯色背景的透明度</div>
                     </div>
                     <div class="setting-item">
                         <div class="switch-row">
@@ -635,6 +647,7 @@
                                 <span class="switch-slider"></span>
                             </label>
                         </div>
+                        <div class="setting-hint" data-i18n="sc.openNewTabHint">关闭后点击快捷方式将覆盖此页面</div>
                     </div>
                     </div>
                 </div>

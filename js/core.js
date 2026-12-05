@@ -107,6 +107,7 @@ function applyLayoutVars(settings) {
     root.style.setProperty('--search-height', `${settings.searchHeight}px`);
     root.style.setProperty('--content-position', settings.contentPosition);
     document.body.classList.toggle('hide-shortcut-names', settings.shortcutNameSize === 0);
+    document.body.classList.toggle('icon-glass', settings.iconGlass !== false);
 }
 
 function applySettings() {

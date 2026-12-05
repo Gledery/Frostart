@@ -157,6 +157,8 @@ function initSettingsSearch() {
 
         const parts = raw.toLowerCase().split(/\s+/).filter(Boolean);
         matches = Array.from(drawer.querySelectorAll(SETTINGS_SEARCH_TARGETS))
+            // 玻璃底座态下被隐藏的图标背景透明度不参与搜索
+            .filter(el => !(document.body.classList.contains('icon-glass') && el.id === 'icon-bg-item'))
             .filter(el => parts.every(p => (el.dataset.searchText || '').includes(p)))
             .slice(0, SETTINGS_SEARCH_LIMIT);
 
@@ -300,6 +302,14 @@ function initSwitches() {
             SettingsManager.set('openInNewTab', openNewTab.checked);
         });
     }
+
+    const iconGlassToggle = document.getElementById('icon-glass-toggle');
+    if (iconGlassToggle) {
+        iconGlassToggle.addEventListener('change', () => {
+            SettingsManager.set('iconGlass', iconGlassToggle.checked);
+            document.body.classList.toggle('icon-glass', iconGlassToggle.checked);
+        });
+    }
 }
 
 function updateSwitchUI(settings) {
@@ -317,6 +327,9 @@ function updateSwitchUI(settings) {
 
     const openNewTab = document.getElementById('open-new-tab');
     if (openNewTab) openNewTab.checked = settings.openInNewTab !== false;
+
+    const iconGlassToggle = document.getElementById('icon-glass-toggle');
+    if (iconGlassToggle) iconGlassToggle.checked = settings.iconGlass !== false;
 }
 
 /* =========================================

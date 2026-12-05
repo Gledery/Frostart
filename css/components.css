@@ -246,8 +246,6 @@ body.hide-shortcut-names .shortcut-item {
     border-radius: var(--border-radius);
     /* 图标背景独立于全局玻璃色，保证在任意壁纸上都可见 */
     background-color: var(--icon-bg);
-    backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
-    -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
     border: 1px solid var(--border-glass);
     display: flex;
     align-items: center;
@@ -260,10 +258,23 @@ body.hide-shortcut-names .shortcut-item {
         background-color var(--time-normal) var(--easing-standard);
 }
 
+/* 玻璃底座态：backdrop-filter 只在此态存在，图标数量不再线性放大模糊开销；
+   填充改用全局玻璃色，与搜索框等同款材质（--icon-bg 仅实色态生效） */
+body.icon-glass .shortcut-icon {
+    background-color: var(--bg-primary);
+    backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
+    -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
+    box-shadow: var(--shadow-sm), var(--glass-edge-glow);
+}
+
 @media (hover: hover) {
     .shortcut-item:hover .shortcut-icon {
         transform: scale(1.08);
         box-shadow: var(--shadow-md);
+    }
+
+    body.icon-glass .shortcut-item:hover .shortcut-icon {
+        box-shadow: var(--shadow-md), var(--glass-edge-glow);
     }
 }
 
