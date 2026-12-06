@@ -23,7 +23,6 @@
                 if (s.accentColor) root.style.setProperty('--accent-color', s.accentColor);
                 const px = function (k, v) { if (v != null) root.style.setProperty(k, v + 'px'); };
                 px('--blur-amount', s.blur);
-                if (s.saturation != null) root.style.setProperty('--saturation-amount', s.saturation + '%');
                 px('--icon-size', s.iconSize);
                 px('--border-radius', s.borderRadius);
                 px('--shortcut-gap', s.shortcutGap);

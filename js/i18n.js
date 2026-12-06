@@ -87,7 +87,6 @@ const I18N = (function () {
         'appearance.contentPosition': '内容垂直位置',
         'appearance.glass': '毛玻璃效果',
         'appearance.blur': '模糊度',
-        'appearance.saturation': '饱和度',
 
         /* 时钟 */
         'clock.timeSection': '时间显示',
@@ -545,7 +544,6 @@ const I18N = (function () {
         'appearance.contentPosition': 'Vertical position',
         'appearance.glass': 'Frosted glass',
         'appearance.blur': 'Blur',
-        'appearance.saturation': 'Saturation',
 
         /* clock */
         'clock.timeSection': 'Time display',

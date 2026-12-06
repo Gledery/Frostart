@@ -11,7 +11,6 @@
 function initSliders() {
     const sliders = [
         { id: 'blur-slider', key: 'blur', unit: 'px', cssVar: '--blur-amount' },
-        { id: 'saturation-slider', key: 'saturation', unit: '%', cssVar: '--saturation-amount' },
         { id: 'icon-size-slider', key: 'iconSize', unit: 'px', cssVar: '--icon-size' },
         { id: 'radius-slider', key: 'borderRadius', unit: 'px', cssVar: '--border-radius' },
         { id: 'shortcut-gap-slider', key: 'shortcutGap', unit: 'px', cssVar: '--shortcut-gap' },
@@ -225,7 +224,6 @@ function updateSliderValues() {
     const settings = SettingsManager.getAll();
     const map = [
         { id: 'blur-slider', valueId: 'blur-value', key: 'blur', unit: 'px' },
-        { id: 'saturation-slider', valueId: 'saturation-value', key: 'saturation', unit: '%' },
         { id: 'icon-size-slider', valueId: 'icon-size-value', key: 'iconSize', unit: 'px' },
         { id: 'radius-slider', valueId: 'radius-value', key: 'borderRadius', unit: 'px' },
         { id: 'shortcut-gap-slider', valueId: 'shortcut-gap-value', key: 'shortcutGap', unit: 'px' },

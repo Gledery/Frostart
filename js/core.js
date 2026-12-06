@@ -97,7 +97,6 @@ function initializeApp() {
 function applyLayoutVars(settings) {
     const root = document.documentElement;
     root.style.setProperty('--blur-amount', `${settings.blur}px`);
-    root.style.setProperty('--saturation-amount', `${settings.saturation}%`);
     root.style.setProperty('--icon-size', `${settings.iconSize}px`);
     root.style.setProperty('--border-radius', `${settings.borderRadius}px`);
     root.style.setProperty('--shortcut-gap', `${settings.shortcutGap}px`);

@@ -30,7 +30,6 @@ const SettingsManager = {
         kaomoji: true,
         blur: 20,
         opacity: 100,
-        saturation: 180,
         iconSize: 72,
         borderRadius: 24,
         // 图标玻璃底座开关：开启时图标底座叠加 backdrop-filter 与泛光
@@ -168,11 +167,12 @@ const SettingsManager = {
 
     // 上个版本及更早的存储数据可能未经清洗（安装后从未触发保存），读取时统一迁移
     _migrateSettings(settings) {
-        // 已下线的设置项：全局文本色、图标单独模糊度、渐变预设模式标签、引擎快捷切换开关，清理存量/导入数据中的死键
+        // 已下线的设置项：全局文本色、图标单独模糊度、渐变预设模式标签、引擎快捷切换开关、饱和度，清理存量/导入数据中的死键
         delete settings.globalTextColor;
         delete settings.iconBlur;
         delete settings.gradientPreset;
         delete settings.engineQuickSwitch;
+        delete settings.saturation;
         // 图标背景透明度已取消最左"默认"档：存量 -1 转为原默认外观（85%）
         if (settings.iconBgOpacity === -1) settings.iconBgOpacity = 85;
         // 光斑改为显式调色盘值：旧数据中的空值（派生态）按当时的壁纸底色烘焙一次
