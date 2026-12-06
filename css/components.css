@@ -625,19 +625,22 @@ body.icon-glass .shortcut-icon {
     font-size: 15px;
     font-weight: 500;
     transition:
-        transform var(--time-fast) var(--easing-standard),
-        background-color var(--time-fast) var(--easing-standard);
+        transform var(--time-fast) ease,
+        background-color var(--time-fast) ease,
+        box-shadow var(--time-fast) ease;
 }
 
 .cancel-btn {
     background-color: var(--bg-secondary);
     color: var(--text-secondary);
     border: 1px solid var(--border-surface);
+    box-shadow: var(--shadow-sm), var(--glass-edge-glow);
 }
 
 .cancel-btn:hover {
     background-color: var(--bg-hover);
     color: var(--text-primary);
+    box-shadow: var(--shadow-md), var(--glass-edge-glow);
 }
 
 .cancel-btn:active {
@@ -647,6 +650,8 @@ body.icon-glass .shortcut-icon {
 .confirm-btn {
     background-color: var(--accent-color);
     color: var(--text-on-accent);
+    border: 1px solid var(--border-surface);
+    box-shadow: var(--glass-edge-glow);
 }
 
 .confirm-btn:hover {
