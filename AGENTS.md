@@ -26,11 +26,25 @@
 - **不引入框架 / 构建工具**：原生 HTML / CSS / JS，保持代码可直接阅读。这是有意决定，记录在 [README.md](./README.md) 技术栈章节——"想抄哪段直接拿走就行"。第三方库一律按需懒加载
 - **尊重 `prefers-reduced-motion`**：[components.css](./css/components.css) 末尾有全局兜底关闭动画的媒体查询，新增持续型动画（脉冲、循环 keyframes）时要确认在 reduced-motion 下也被关掉
 - **入场动画**：页面载入即出现的元素（search-box、shortcut 等）走 CSS `@keyframes` + `animation-delay` 错峰入场（见 [components.css](./css/components.css)）；只有角落 Kaomoji 和 changelog hero 这种"需要 JS 确认 DOM 后再触发"的场景才用 `window.load` + `.animate-in`（见 [changelog.js](./js/changelog.js) 末尾）。**不要用 `setTimeout` 人工延迟**去防鬼畜，首屏壁纸已经有三层防闪烁防线（见下）
+- **永不动画 `backdrop-filter`**：模糊半径不进 transition / keyframes，需要动画时用 opacity 换挡；同一视口的 backdrop-filter 玻璃面控制在 4 个以内。图标玻璃已按需化——backdrop-filter 只在 `body.icon-glass .shortcut-icon` 上存在，不要加回 `.shortcut-icon` 基类，否则玻璃面积随图标数线性增长
 - **实际视觉效果由人类检查**：改完界面后不要自行开浏览器 Agent、自动化截图或起本地服务器去"验收"渲染效果，代码层面的自查（语法、引用、诊断）照常做，视觉确认留给维护者
 
 ---
 
-## 2. 这是 MV3 扩展，不是普通网页
+## 2. 玻璃质感体系
+
+- **滤镜链统一走令牌**：所有玻璃面 `backdrop-filter: blur(var(--blur-amount)) saturate(var(--saturation-amount))`，禁止硬编码模糊值、禁止新开倍率档——模糊度滑块的值就是所有玻璃面的模糊值，toast、engine-popup、抽屉内浮层都跟随它。`--saturation-amount` 是纯内部令牌，饱和度没有用户设置项，别再加回去
+- **边框双令牌二选一**：真玻璃面（.glass-effect、抽屉、toast、engine-popup、图标玻璃态、changelog 卡片）用 `--border-glass`；`--bg-secondary` 嵌套控件与次级面用 `--border-surface`。不要新造边框颜色
+- **边缘泛光是玻璃语言的必需项**：玻璃面挂 `--glass-edge-glow`，浮层挂 `--glass-edge-glow-elevated`；嵌套次级面也要挂泛光——它们不加 backdrop-filter 只是因为底下已有一层滤镜，不是玻璃语言的豁免理由。颜文字角落固定浅色，用独立的 `--kaomoji-edge-glow`
+- **scrim 不联动滑块**：modal 遮罩的 blur(4px) 是聚焦纱帘（scrim），行业惯例恒定，不随模糊度滑块变化
+- **术语统一**：边缘泛光（edge glow），不要自造新词
+- **converter.html 已冻结**：不再改动该页面，也不要顺手优化它；其玻璃填充保持纯白，不参与冷调与主题过渡机制，与主站的细微色差是被接受的
+
+体系的完整结论与依据（BewlyCat 配方、大厂对照、教训）在 docs/dev/GLASS_PLAN.md
+
+---
+
+## 3. 这是 MV3 扩展，不是普通网页
 
 以下约束 PhasWer 主站没有，但 frostart 必须遵守：
 
@@ -47,23 +61,23 @@
 
   core.js 顶部有完整说明。调换顺序会导致 `Frostart.state` / `SettingsManager` / `versions` 等全局未定义就直接被引用。需要新模块时先确认它在链中的位置、保留 `defer`，再问维护者
 - **配置存储走 `chrome.storage.local`**：键名 `frostartSettings`（见 [settings.js](./js/settings.js)）。为了消除首屏 FOUC，会同步从 `localStorage` 读一份缓存抢先应用 CSS 变量（[core.js](./js/core.js) `DOMContentLoaded` 前 30 行）。改存储结构时两层都要兼容，否则用户配置会丢或闪
-- **壁纸颜色变量是 `@property` 注册的类型化属性**：`--wp-c1` / `--wp-c2` / `--wp-angle` / `--wp-solid` / `--blob-*` 都在 [tokens.css](./css/tokens.css) 用 `@property` 声明了 `<color>` / `<angle>` 类型，**这是壁纸切换能平滑过渡的前提**。不要把它们改成普通 `--var`，否则颜色变化会突变
+- **壁纸颜色变量是 `@property` 注册的类型化属性**：`--wp-c1` / `--wp-c2` / `--wp-angle` / `--wp-solid` / `--blob-*` 都在 [tokens.css](./css/tokens.css) 用 `@property` 声明了 `<color>` / `<angle>` 类型，**这是壁纸切换能平滑过渡的前提**。不要把它们改成普通 `--var`，否则颜色变化会突变。主题体系同理：所有随主题过渡的 `<color>` 变量（文本色、玻璃泛光分量、玻璃边框等）都要 `@property` 注册，并加入 [tokens.css](./css/tokens.css) `:root` 的 0.8s transition 清单，漏掉任何一个，主题切换时那个颜色就会直接跳变
 - **MV3 service worker 不稳定**：不要依赖持久后台任务，时钟已经做了"标签页隐藏时暂停"（`0.1.13`），新增定时器类逻辑要考虑页面随时可能被冻结
 - **面向用户的下载入口只分发最新正式 Release 的资产**：网页版的"下载安装包"走 GitHub Releases（手动上传的安装 ZIP 优先，自动生成的源码 ZIP 兜底），禁止把工作树或部署目录里的文件自行打包后发给用户
 
 ---
 
-## 3. 全局状态与模块边界
+## 4. 全局状态与模块边界
 
 - **全局状态收拢在命名空间**：可变状态走 `Frostart.state.xxx`（[core.js](./js/core.js) 顶部）和 `WidgetState`，**不要新增裸 `let` 全局变量**。这条在 `0.1.13` 重构过，目的是降低重名风险
 - **项目正在逐步模块化**：目前各模块共享全局作用域（非 ES Module）。小型低风险改动可直接提 PR；**涉及整体架构（IIFE 隔离、循环依赖重构、ES Module 迁移）必须先在 Issue 讨论达成共识**，否则容易和维护者正在做的迭代冲突导致一边作废
 - **文件头必须有职责注释块**：每个 JS 模块顶部写明「文件名 — 一句话职责 / 职责列举 / 加载顺序」，格式见 [core.js](./js/core.js) 第 1-10 行。CSS 文件同样要有分层说明（见 [base.css](./css/base.css) / [components.css](./css/components.css) 头部）
-- **新增设置项必须全链路自查**：默认值、启动时与 `chrome.storage.local` 权威值对账（localStorage 缓存可能缺失或过期）、导出、导入、重置、converter 读写都要覆盖；converter 对存储的读写必须与 SettingsManager 的行为保持一致（键名、双写、localStorage 镜像）
+- **新增设置项必须全链路自查**：默认值、启动时与 `chrome.storage.local` 权威值对账（localStorage 缓存可能缺失或过期）、导出、导入、重置、converter 读写都要覆盖；converter 对存储的读写必须与 SettingsManager 的行为保持一致（键名、双写、localStorage 镜像）。下线设置项走对称流程：`_migrateSettings` 静默清理存量字段（iconBlur、saturation 先例），HTML、滑块注册、i18n、converter 全链路删完后 grep 验证无残留
 - **改完不写"修改说明"**：不要用注释或界面文本强调本次改了什么、为什么改，正常的职责性注释照常写
 
 ---
 
-## 4. 版本号与 changelog
+## 5. 版本号与 changelog
 
 - **`manifest.json` 的 `version` 字段决定扩展自报的当前版本号**。只有维护者在正式发版时改
 - **自动更新检测的数据源是 GitHub Releases API**（`/repos/Gledery/Frostart/releases/latest`），不是读 GitHub 上的 `manifest.json`——这条在 [core.js](./js/core.js) 更新检查段和 [changelog.js](./js/changelog.js) `1.1.1` 条目里有记录。只有**正式发布**的 Release 才会被识别，main 分支上的开发中版本不会被推给用户。版本号从 Release 的 `tag_name`（形如 `v1.1.1`）解析，所以**发版时 Release tag 必须和 `manifest.json` 的 version 保持一致**
@@ -87,7 +101,7 @@
 
 ---
 
-## 5. 文风
+## 6. 文风
 
 写给用户看的文案（changelog 条目、UI 文案、提示文字等）遵循以下风格：
 
@@ -98,7 +112,7 @@
 - **hint 只说明用途和用法，不描述实现**：setting-hint 是写给第一次看到这个选项的人看的，讲清"这是干什么的、怎么用"即可。"不会显示在某某输入框里""按回车或移开焦点后生效""数据写入存储"这类内部机制和交互细节是机器视角的废话，不要写。比如网络图片输入框的 hint 写"你也可以使用网络图片的网址来设置背景图片"，而不是罗列协议格式和生效时机
 - 参考现有 [changelog.js] 和 [README.md](./README.md) 的写法，比如"变更：按功能重新分区了所有设置选项，同时移除全局文本色调整和图标模糊的选项"
 
-## 6. 命名与文案（用户可见文案与代码内部命名不一致，属刻意决定）
+## 7. 命名与文案（用户可见文案与代码内部命名不一致，属刻意决定）
 
 - **用户可见文案**（i18n 值、newtab.html 默认文本）：
   - 深浅色切换：**模式**（浅色模式 / 深色模式 / 跟随系统）
@@ -111,6 +125,6 @@
 
 ---
 
-## 7. 设计语言继承自 PhasWer
+## 8. 设计语言继承自 PhasWer
 
 frostart 的视觉语言（大圆角、毛玻璃、光斑、缓动曲线、按压手感）继承自我自己维护的 [PhasWer 小站](https://phaswer.pages.dev/)（仓库 [PhasWer-Site](https://github.com/Gledery/PhasWer-Site)，本地检出放在与本仓库同级的文件夹）。两边的设计令牌、hover/active 范式、文风保持一致——改一边的交互范式时要考虑是否该同步到另一边
