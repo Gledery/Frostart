@@ -81,12 +81,12 @@
 @property --bg-primary {
     syntax: '<color>';
     inherits: true;
-    initial-value: rgba(255, 255, 255, 0.7);
+    initial-value: rgba(244, 246, 254, 0.7);
 }
 @property --bg-secondary {
     syntax: '<color>';
     inherits: true;
-    initial-value: rgba(255, 255, 255, 0.49);
+    initial-value: rgba(244, 246, 254, 0.49);
 }
 @property --bg-hover {
     syntax: '<color>';
@@ -276,8 +276,8 @@
 
 /* 浅色主题 */
 [data-theme="light"] {
-    --bg-primary: rgba(255, 255, 255, var(--bg-base-alpha));
-    --bg-secondary: rgba(255, 255, 255, calc(var(--bg-base-alpha) * 0.7));
+    --bg-primary: rgba(244, 246, 254, var(--bg-base-alpha));
+    --bg-secondary: rgba(244, 246, 254, calc(var(--bg-base-alpha) * 0.7));
     --bg-hover: rgba(0, 0, 0, 0.05);
     --bg-active: rgba(0, 0, 0, 0.1);
     --border-glass: rgba(255, 255, 255, 0.45);
