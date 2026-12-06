@@ -34,7 +34,7 @@ const SettingsManager = {
         borderRadius: 24,
         // 图标玻璃底座开关：开启时图标底座叠加 backdrop-filter 与泛光
         iconGlass: true,
-        iconBgOpacity: 85,
+        iconBgOpacity: 70,
         shortcutGap: 24,
         shortcutNameSize: 13,
         searchHeight: 58,

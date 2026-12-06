@@ -695,11 +695,6 @@
     margin-bottom: 0;
 }
 
-/* 玻璃底座态下图标背景透明度不生效（填充跟随全局玻璃色），整行隐藏 */
-body.icon-glass #icon-bg-item {
-    display: none;
-}
-
 /* 行式布局中标签不再独占一行；堆叠项（--stack）恢复标签下间距 */
 .setting-item > .setting-label,
 .switch-row .setting-label,

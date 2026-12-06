@@ -244,7 +244,7 @@ body.hide-shortcut-names .shortcut-item {
     width: var(--icon-size);
     height: var(--icon-size);
     border-radius: var(--border-radius);
-    /* 图标背景独立于全局玻璃色，保证在任意壁纸上都可见 */
+    /* 图标底色：白/深灰底，浓度由设置的透明度滑块经 --icon-bg-alpha 统一驱动 */
     background-color: var(--icon-bg);
     border: 1px solid var(--border-glass);
     display: flex;
@@ -261,7 +261,6 @@ body.hide-shortcut-names .shortcut-item {
 /* 玻璃底座态：backdrop-filter 只在此态存在，图标数量不再线性放大模糊开销；
    填充改用全局玻璃色，与搜索框等同款材质（--icon-bg 仅实色态生效） */
 body.icon-glass .shortcut-icon {
-    background-color: var(--bg-primary);
     backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
     -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
     box-shadow: var(--shadow-sm), var(--glass-edge-glow);
@@ -599,32 +598,17 @@ body.icon-glass .shortcut-icon {
     margin: 0;
 }
 
-.icon-editor-bg-row {
+.icon-editor-custom-row {
     display: flex;
     align-items: center;
-    gap: 18px;
-    flex-wrap: wrap;
+    gap: 10px;
 }
 
-.icon-editor-radio {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+.icon-editor-custom-text {
     font-size: 13px;
     color: var(--text-secondary);
     cursor: pointer;
     margin-bottom: 0;
-}
-
-.icon-editor-radio input[type="radio"] {
-    cursor: pointer;
-    accent-color: var(--accent-color);
-}
-
-.icon-editor-radio-color {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
 }
 
 .custom-engines-list {

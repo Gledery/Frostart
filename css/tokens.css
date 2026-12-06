@@ -106,7 +106,7 @@
 @property --icon-bg {
     syntax: '<color>';
     inherits: true;
-    initial-value: rgba(255, 255, 255, 0.85);
+    initial-value: rgba(255, 255, 255, 0.7);
 }
 @property --slider-track {
     syntax: '<color>';
@@ -151,6 +151,11 @@
     initial-value: rgb(131 131 145 / 0.26);
 }
 
+/* 滑块调整窗口：暂停根节点的令牌插值，让 --icon-bg 等注册变量的变化立即生效，停手后恢复 */
+html.slider-adjusting {
+    transition: none;
+}
+
 :root {
     /* 主题色变化统一 0.8s 平滑，与壁纸层 --wp-* 过渡同时长同缓动 */
     transition:
@@ -182,6 +187,8 @@
     /* 玻璃底色基础 alpha（模糊度只作用于背景） */
     --bg-base-alpha: 0.7;
     --saturation-amount: 180%;
+    /* 图标底色浓度：浅色为白底、深色为深灰底，浓度由设置的透明度滑块写入 */
+    --icon-bg-alpha: 70%;
     /* 玻璃边缘泛光：几何固定（对角受光左上强右下弱 + 内漫射），颜色分量随主题过渡 */
     --glass-edge-glow:
         inset 1px 1px 1px -0.5px var(--edge-glow-c1),
@@ -298,8 +305,8 @@
     --wallpaper-mask-color: rgba(255, 255, 255, 0.45);
     --divider-color: rgba(0, 0, 0, 0.1);
     --accent-color: #5b6ee1;
-    /* 图标背景：高于全局玻璃底色，确保在浅色壁纸上可见 */
-    --icon-bg: rgba(255, 255, 255, 0.85);
+    /* 图标背景：白色底，浓度由设置的透明度滑块统一驱动 */
+    --icon-bg: rgba(255, 255, 255, var(--icon-bg-alpha));
     /* 滑块轨道 */
     --slider-track: rgba(255, 255, 255, calc(var(--bg-base-alpha) * 0.7));
     /* 浮层表面：菜单 / 下拉等叠在玻璃抽屉上的元素*/
@@ -339,7 +346,7 @@
     --danger-fg: #ff6b6b;
     --danger-strong: #ff8080;
     --danger-strong-hover: #ff6b6b;
-    --icon-bg: color-mix(in srgb, color-mix(in srgb, var(--surface-dark-base) 90%, white) 85%, transparent);
+    --icon-bg: color-mix(in srgb, color-mix(in srgb, var(--surface-dark-base) 90%, white) var(--icon-bg-alpha), transparent);
     --slider-track: rgba(255, 255, 255, 0.16);
     /* 浮层表面：backdrop-filter 会把卡片上的文字描边糊成亮雾，填充色无法抵消，
        必须用深色薄纱压低 backdrop 亮度。40% 基准灰下浮层合成亮度约等于卡片 */

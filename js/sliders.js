@@ -8,6 +8,16 @@
 /* =========================================
    滑块
    ========================================= */
+/* 滑块调整窗口：拖动/输入期间暂停根节点的令牌插值（--icon-bg 等注册变量
+   自带 0.8s 过渡），让滑块变化立即生效；停手后延时恢复 */
+let sliderAdjustTimer = null;
+function markSliderAdjusting() {
+    const root = document.documentElement;
+    root.classList.add('slider-adjusting');
+    clearTimeout(sliderAdjustTimer);
+    sliderAdjustTimer = setTimeout(() => root.classList.remove('slider-adjusting'), 150);
+}
+
 function initSliders() {
     const sliders = [
         { id: 'blur-slider', key: 'blur', unit: 'px', cssVar: '--blur-amount' },
@@ -33,6 +43,7 @@ function initSliders() {
         const valueDisplay = document.getElementById(id.replace('-slider', '-value'));
 
         slider.addEventListener('input', () => {
+            markSliderAdjusting();
             const value = parseInt(slider.value);
             if (customHandler) {
                 customHandler(value, valueDisplay, unit);
@@ -172,12 +183,10 @@ function startEditingValue(display, slider) {
     display.addEventListener('keydown', onKey);
 }
 
-/* 图标背景透明度：0–100 = 背景色 alpha */
+/* 图标背景透明度：0–100 写入底色浓度变量，底色色相由 CSS 令牌按主题决定 */
 function applyIconBgOpacity(value) {
-    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-    const baseRgb = theme === 'dark' ? '28, 28, 40' : '255, 255, 255';
-    const alpha = value / 100;
-    document.documentElement.style.setProperty('--icon-bg', `rgba(${baseRgb}, ${alpha})`);
+    const pct = Math.min(100, Math.max(0, value));
+    document.documentElement.style.setProperty('--icon-bg-alpha', `${pct}%`);
 }
 
 function handleIconBgChange(value, display, unit) {

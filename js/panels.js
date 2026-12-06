@@ -681,7 +681,7 @@ function showEngineIconPreview(src, iconStyle) {
         preview.style.display = 'flex';
         preview.style.backgroundImage = `url("${src}")`;
         preview.style.backgroundColor = (iconStyle && iconStyle.bgEnabled && iconStyle.bgColor && iconStyle.bgColor !== 'transparent')
-            ? iconStyle.bgColor : '';
+            ? bgColorWithOpacity(iconStyle.bgColor, iconStyle.bgOpacity) : '';
     }
 }
 

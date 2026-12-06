@@ -627,8 +627,8 @@
                     <div class="setting-item" id="icon-bg-item">
                         <label class="setting-label" data-i18n="sc.bgOpacity">图标背景透明度</label>
                         <div class="slider-container">
-                            <input type="range" id="icon-bg-slider" class="slider" min="0" max="100" value="85">
-                            <span class="slider-value" id="icon-bg-value">85%</span>
+                            <input type="range" id="icon-bg-slider" class="slider" min="0" max="100" value="70">
+                            <span class="slider-value" id="icon-bg-value">70%</span>
                         </div>
                         <div class="setting-hint" data-i18n="sc.bgOpacityHint">调整纯色背景的透明度</div>
                     </div>
@@ -949,19 +949,23 @@
                 </div>
                 <div class="form-group">
                     <label data-i18n="editor.bg">背景</label>
-                    <div class="icon-editor-bg-row">
-                        <label class="icon-editor-radio">
-                            <input type="radio" name="icon-editor-bg" value="global" checked>
-                            <span data-i18n="editor.followGlobal">跟随全局</span>
+                    <div class="icon-editor-custom-row">
+                        <label class="switch">
+                            <input type="checkbox" id="icon-editor-custom-bg">
+                            <span class="switch-slider"></span>
                         </label>
-                        <label class="icon-editor-radio">
-                            <input type="radio" name="icon-editor-bg" value="transparent">
-                            <span data-i18n="editor.transparent">透明</span>
-                        </label>
-                        <label class="icon-editor-radio icon-editor-radio-color">
-                            <input type="radio" name="icon-editor-bg" value="color">
-                            <input type="color" id="icon-editor-bg-color" class="color-picker" value="#ffffff">
-                        </label>
+                        <label class="icon-editor-custom-text" for="icon-editor-custom-bg" data-i18n="editor.customBg">自定义底色</label>
+                    </div>
+                </div>
+                <div class="form-group" id="icon-editor-custom-controls" style="display:none;">
+                    <div class="icon-editor-row">
+                        <label for="icon-editor-bg-color" data-i18n="editor.bgColor">底色</label>
+                        <input type="color" id="icon-editor-bg-color" class="color-picker" value="#ffffff">
+                    </div>
+                    <div class="icon-editor-row" style="margin-top:10px;">
+                        <label for="icon-editor-opacity" data-i18n="editor.bgOpacity">不透明度</label>
+                        <input type="range" id="icon-editor-opacity" class="slider" min="0" max="100" value="100">
+                        <span class="slider-value" id="icon-editor-opacity-value">100%</span>
                     </div>
                 </div>
             </div>

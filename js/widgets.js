@@ -157,8 +157,6 @@ function initSettingsSearch() {
 
         const parts = raw.toLowerCase().split(/\s+/).filter(Boolean);
         matches = Array.from(drawer.querySelectorAll(SETTINGS_SEARCH_TARGETS))
-            // 玻璃底座态下被隐藏的图标背景透明度不参与搜索
-            .filter(el => !(document.body.classList.contains('icon-glass') && el.id === 'icon-bg-item'))
             .filter(el => parts.every(p => (el.dataset.searchText || '').includes(p)))
             .slice(0, SETTINGS_SEARCH_LIMIT);
 
@@ -746,7 +744,7 @@ function showIconPreview(src, iconStyle) {
         // 预览框沿用独立背景，便于所见即所得
         if (iconStyle && iconStyle.bgEnabled) {
             preview.style.backgroundColor = (iconStyle.bgColor && iconStyle.bgColor !== 'transparent')
-                ? iconStyle.bgColor : 'transparent';
+                ? bgColorWithOpacity(iconStyle.bgColor, iconStyle.bgOpacity) : 'transparent';
         } else {
             preview.style.backgroundColor = '';
         }
@@ -1009,8 +1007,9 @@ const iconEditorState = {
     scale: 1,
     offsetX: 0,
     offsetY: 0,
-    bgMode: 'global',     // 'global' | 'transparent' | 'color'
+    customBg: false,      // 自定义底色开关
     bgColor: '#ffffff',
+    bgOpacity: 100,
     onConfirm: null,
     _drag: null,          // 拖动状态
 };
@@ -1022,6 +1021,9 @@ function initIconEditor() {
     const scaleSlider = document.getElementById('icon-editor-scale');
     const scaleValue = document.getElementById('icon-editor-scale-value');
     const bgColorInput = document.getElementById('icon-editor-bg-color');
+    const customBgToggle = document.getElementById('icon-editor-custom-bg');
+    const opacitySlider = document.getElementById('icon-editor-opacity');
+    const opacityValue = document.getElementById('icon-editor-opacity-value');
     const resetBtn = document.getElementById('icon-editor-reset');
     const cancelBtn = document.getElementById('icon-editor-cancel');
     const confirmBtn = document.getElementById('icon-editor-confirm');
@@ -1033,6 +1035,13 @@ function initIconEditor() {
         iconEditorState.scale = parseInt(scaleSlider.value) / 100;
         scaleValue.textContent = `${scaleSlider.value}%`;
         applyIconEditorTransform();
+    });
+
+    // 不透明度滑块
+    opacitySlider.addEventListener('input', () => {
+        iconEditorState.bgOpacity = parseInt(opacitySlider.value);
+        opacityValue.textContent = `${opacitySlider.value}%`;
+        applyIconEditorBg();
     });
 
     // 滚轮缩放
@@ -1082,18 +1091,15 @@ function initIconEditor() {
     stage.addEventListener('pointerup', onPointerUp);
     stage.addEventListener('pointercancel', onPointerUp);
 
-    // 背景单选
-    document.querySelectorAll('input[name="icon-editor-bg"]').forEach(radio => {
-        radio.addEventListener('change', () => {
-            iconEditorState.bgMode = radio.value;
-            applyIconEditorBg();
-        });
+    // 自定义底色开关
+    customBgToggle.addEventListener('change', () => {
+        iconEditorState.customBg = customBgToggle.checked;
+        syncCustomBgControls();
+        applyIconEditorBg();
     });
-    // 颜色选择器：选色即切到 color 模式
+    // 底色选择器
     bgColorInput.addEventListener('input', () => {
         iconEditorState.bgColor = bgColorInput.value;
-        document.querySelector('input[name="icon-editor-bg"][value="color"]').checked = true;
-        iconEditorState.bgMode = 'color';
         applyIconEditorBg();
     });
 
@@ -1113,12 +1119,13 @@ function initIconEditor() {
             scale: round(iconEditorState.scale, 3),
             offsetX: round(iconEditorState.offsetX, 3),
             offsetY: round(iconEditorState.offsetY, 3),
-            bgEnabled: iconEditorState.bgMode !== 'global',
-            bgColor: iconEditorState.bgMode === 'color'
-                ? iconEditorState.bgColor
-                : 'transparent',
         };
-        // 如果没有任何调整 + 跟随全局，返回 null 以保持向后兼容
+        if (iconEditorState.customBg) {
+            style.bgEnabled = true;
+            style.bgColor = iconEditorState.bgColor;
+            style.bgOpacity = round(iconEditorState.bgOpacity, 3);
+        }
+        // 如果没有任何调整，返回 null 以保持向后兼容
         const isDefault = style.scale === 1 && style.offsetX === 0
             && style.offsetY === 0 && !style.bgEnabled;
         const result = {
@@ -1137,6 +1144,12 @@ function initIconEditor() {
     });
 }
 
+/* 自定义底色控件行：开关打开时显示 */
+function syncCustomBgControls() {
+    const controls = document.getElementById('icon-editor-custom-controls');
+    if (controls) controls.style.display = iconEditorState.customBg ? '' : 'none';
+}
+
 function applyIconEditorTransform() {
     const img = document.getElementById('icon-editor-img');
     if (!img) return;
@@ -1147,12 +1160,10 @@ function applyIconEditorTransform() {
 function applyIconEditorBg() {
     const stage = document.getElementById('icon-editor-stage');
     if (!stage) return;
-    if (iconEditorState.bgMode === 'color') {
-        stage.style.backgroundColor = iconEditorState.bgColor;
-    } else if (iconEditorState.bgMode === 'transparent') {
-        stage.style.backgroundColor = 'transparent';
+    if (iconEditorState.customBg) {
+        stage.style.backgroundColor = bgColorWithOpacity(iconEditorState.bgColor, iconEditorState.bgOpacity);
     } else {
-        // 跟随全局：还原棋盘格底纹
+        // 默认底色：还原棋盘格底纹
         stage.style.backgroundColor = '';
     }
 }
@@ -1164,6 +1175,9 @@ function openIconEditor(options) {
     const scaleSlider = document.getElementById('icon-editor-scale');
     const scaleValue = document.getElementById('icon-editor-scale-value');
     const bgColorInput = document.getElementById('icon-editor-bg-color');
+    const customBgToggle = document.getElementById('icon-editor-custom-bg');
+    const opacitySlider = document.getElementById('icon-editor-opacity');
+    const opacityValue = document.getElementById('icon-editor-opacity-value');
     if (!overlay || !img) return;
 
     iconEditorState.source = options.source;
@@ -1179,23 +1193,27 @@ function openIconEditor(options) {
     scaleSlider.value = clamp(scalePct, 50, 400);
     scaleValue.textContent = `${scaleSlider.value}%`;
 
-    // 背景状态
+    // 底座背景：开关关闭 = 用设置里的底色；存量透明档（bgColor 'transparent'）映射为自定义 + 不透明度 0
+    iconEditorState.customBg = false;
+    iconEditorState.bgColor = '#ffffff';
+    iconEditorState.bgOpacity = 100;
     if (es.bgEnabled) {
+        iconEditorState.customBg = true;
         if (es.bgColor && es.bgColor !== 'transparent') {
-            iconEditorState.bgMode = 'color';
             iconEditorState.bgColor = es.bgColor;
-            bgColorInput.value = es.bgColor;
+            iconEditorState.bgOpacity = es.bgOpacity != null ? es.bgOpacity : 100;
         } else {
-            iconEditorState.bgMode = 'transparent';
+            iconEditorState.bgOpacity = 0;
         }
-    } else {
-        iconEditorState.bgMode = 'global';
     }
-    const radio = document.querySelector(`input[name="icon-editor-bg"][value="${iconEditorState.bgMode}"]`);
-    if (radio) radio.checked = true;
+    customBgToggle.checked = iconEditorState.customBg;
+    bgColorInput.value = iconEditorState.bgColor;
+    opacitySlider.value = Math.round(iconEditorState.bgOpacity);
+    opacityValue.textContent = `${opacitySlider.value}%`;
 
     applyIconEditorTransform();
     applyIconEditorBg();
+    syncCustomBgControls();
 
     overlay.classList.add('open');
 }
@@ -1217,18 +1235,24 @@ function iconStyleToTransform(style) {
     return `transform: translate(${ox}%, ${oy}%) scale(${scale}); transform-origin: center center;`;
 }
 
-/* 根据 iconStyle 生成容器内联背景（设背景后脱离全局 --icon-bg 控制） */
+/* 颜色叠加不透明度（百分比数值）：100 或缺省返回原色，存量 iconStyle 无需迁移 */
+function bgColorWithOpacity(color, opacity) {
+    const pct = opacity != null ? opacity : 100;
+    if (pct >= 100) return color;
+    return `color-mix(in srgb, ${color} ${pct}%, transparent)`;
+}
+
+/* 根据 iconStyle 生成容器内联背景（自定义底色开关打开时覆盖全局 --icon-bg） */
 function iconStyleToBg(style) {
     if (!style || !style.bgEnabled) return '';
-    if (style.bgColor && style.bgColor !== 'transparent') {
-        return `background-color: ${style.bgColor} !important;`;
-    }
-    return `background-color: transparent !important;`;
+    if (!style.bgColor || style.bgColor === 'transparent') return 'background-color: transparent !important;';
+    return `background-color: ${bgColorWithOpacity(style.bgColor, style.bgOpacity)} !important;`;
 }
 
 /* 显式导出：被其他模块跨文件消费的顶层声明 */
 window.closeModal = closeModal;
 window.compressImage = compressImage;
+window.bgColorWithOpacity = bgColorWithOpacity;
 window.iconStyleToBg = iconStyleToBg;
 window.iconStyleToTransform = iconStyleToTransform;
 window.initContextMenu = initContextMenu;
