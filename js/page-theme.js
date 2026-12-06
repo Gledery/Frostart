@@ -37,15 +37,10 @@
         }
     }
 
-    let themeSwitchTimer = null;
     function switchTheme(resolved) {
         const root = document.documentElement;
         if (root.getAttribute('data-theme') === resolved) return;
-        root.classList.add('theme-switching');
         root.setAttribute('data-theme', resolved);
-        clearTimeout(themeSwitchTimer);
-        const windowMs = parseFloat(getComputedStyle(root).getPropertyValue('--theme-switch-window')) || 0;
-        themeSwitchTimer = setTimeout(() => root.classList.remove('theme-switching'), windowMs);
     }
 
     // auto 主题跟随系统变化

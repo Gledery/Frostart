@@ -15,8 +15,7 @@ Frostart.state = {
     pendingIconStyle: null,       // 快捷方式编辑：待提交的裁切/背景
     pendingEngineIcon: '',        // 自定义引擎编辑：待提交的图标源
     pendingEngineIconStyle: null, // 自定义引擎编辑：待提交的裁切/背景
-    // services.js：主题切换与颜色窗口
-    themeSwitchTimer: null,       // 主题切换颜色窗口定时器
+    // services.js：主题应用状态
     themeAppliedOnce: false,      // 是否已应用过主题（载入首次不算切换）
     blobAlphaCache: null,         // 光斑 alpha 缓存（主题切换时清空）
     // services.js：时钟渲染缓存
@@ -414,7 +413,6 @@ function initDataManagement() {
         if (file) {
             try {
                 await SettingsManager.import(file);
-                startColorWindow();
                 applyTheme(SettingsManager.get('theme'));
                 applyDarkBaseColor(SettingsManager.get('darkBaseColor'));
                 syncDarkBasePickerUI();

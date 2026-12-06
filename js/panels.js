@@ -57,7 +57,6 @@ function selectGradientPreset(id, variantId) {
     const variant = preset[variantId || getResolvedTheme()] || preset.light;
 
     setWallpaperTransition(true);
-    startColorWindow();
     SettingsManager.set('gradientColor1', variant.c1);
     SettingsManager.set('gradientColor2', variant.c2);
     SettingsManager.set('gradientAngle', variant.angle);
@@ -237,8 +236,6 @@ function initWallpaperSettings() {
         accentLinkToggle.checked = !!SettingsManager.get('linkAccentToBlob');
         accentLinkToggle.addEventListener('change', () => {
             SettingsManager.set('linkAccentToBlob', accentLinkToggle.checked);
-            // 打开联动立即采用当前生效 blob2 色
-            startColorWindow();
             relinkAccentFromBlob();
         });
     }

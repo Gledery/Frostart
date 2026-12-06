@@ -214,17 +214,6 @@ function getResolvedTheme() {
     return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 }
 
-/* 颜色切换窗口：挂 theme-switching 禁用元素自己的颜色过渡（base.css），
-   颜色平滑全部交给 :root 变量插值（tokens.css，0.8s）——
-   深浅色切换与主题色/基准色/配色预设的单次改色共用 */
-function startColorWindow() {
-    const root = document.documentElement;
-    root.classList.add('theme-switching');
-    clearTimeout(Frostart.state.themeSwitchTimer);
-    const windowMs = parseFloat(getComputedStyle(root).getPropertyValue('--theme-switch-window')) || 0;
-    Frostart.state.themeSwitchTimer = setTimeout(() => root.classList.remove('theme-switching'), windowMs);
-}
-
 function applyTheme(theme) {
     const root = document.documentElement;
     const resolved = theme === 'auto'
@@ -232,9 +221,6 @@ function applyTheme(theme) {
         : theme;
     // 主题是否真的发生了切换：载入阶段的首次应用不算切换
     const themeChanged = Frostart.state.themeAppliedOnce && root.getAttribute('data-theme') !== resolved;
-    if (themeChanged) {
-        startColorWindow();
-    }
     Frostart.state.themeAppliedOnce = true;
     root.setAttribute('data-theme', resolved);
     // 深色基准色设置项仅在深色下可见
@@ -346,7 +332,6 @@ function initAccentPicker() {
 
     swatches.forEach(sw => {
         sw.addEventListener('click', () => {
-            startColorWindow();
             setAccent(sw.dataset.color);
         });
     });
@@ -362,7 +347,6 @@ function initAccentPicker() {
     });
 
     resetBtn.addEventListener('click', () => {
-        startColorWindow();
         setAccent(SettingsManager.defaultSettings.accentColor);
     });
 
@@ -424,7 +408,6 @@ function initDarkBasePicker() {
 
     swatches.forEach(sw => {
         sw.addEventListener('click', () => {
-            startColorWindow();
             setDarkBase(sw.dataset.color);
         });
     });
@@ -438,7 +421,6 @@ function initDarkBasePicker() {
     });
 
     resetBtn.addEventListener('click', () => {
-        startColorWindow();
         setDarkBase(SettingsManager.defaultSettings.darkBaseColor);
     });
 
@@ -876,7 +858,6 @@ window.renderEngineIconHtml = renderEngineIconHtml;
 window.renderEnginePopup = renderEnginePopup;
 window.SEARCH_ENGINES = SEARCH_ENGINES;
 window.showToast = showToast;
-window.startColorWindow = startColorWindow;
 window.syncAccentPickerUI = syncAccentPickerUI;
 window.syncDarkBasePickerUI = syncDarkBasePickerUI;
 window.syncThemeUI = syncThemeUI;
