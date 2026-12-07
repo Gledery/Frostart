@@ -258,7 +258,7 @@ body.hide-shortcut-names .shortcut-item {
         background-color var(--time-normal) var(--easing-standard);
 }
 
-/* 玻璃底座态：backdrop-filter 只在此态存在，图标数量不再线性放大模糊开销；
+/* 图标玻璃态：backdrop-filter 只在此态存在，图标数量不再线性放大模糊开销；
    填充改用全局玻璃色，与搜索框等同款材质（--icon-bg 仅实色态生效） */
 body.icon-glass .shortcut-icon {
     backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));

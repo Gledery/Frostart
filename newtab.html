@@ -596,6 +596,30 @@
                         </div>
                     </div>
                     <div class="setting-item">
+                        <div class="switch-row">
+                            <span class="setting-label" data-i18n="sc.iconGlass">图标玻璃效果</span>
+                            <label class="switch">
+                                <input type="checkbox" id="icon-glass-toggle" checked>
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-hint" data-i18n="sc.iconGlassHint">开启后图标的背景将使用与其他元素相同的毛玻璃效果，可能需要更多性能</div>
+                    </div>
+                    <div class="setting-item" id="icon-bg-item">
+                        <label class="setting-label" data-i18n="sc.bgOpacity">图标背景透明度</label>
+                        <div class="slider-container">
+                            <input type="range" id="icon-bg-slider" class="slider" min="0" max="100" value="70">
+                            <span class="slider-value" id="icon-bg-value">70%</span>
+                        </div>
+                        <div class="setting-hint" data-i18n="sc.bgOpacityHint">调整所有图标底色的透明度</div>
+                    </div>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3 class="section-title" data-i18n="sc.layoutSection">图标布局</h3>
+                    <div class="settings-group-card">
+                    <div class="setting-item">
                         <label class="setting-label" data-i18n="sc.gap">图标间距</label>
                         <div class="slider-container">
                             <input type="range" id="shortcut-gap-slider" class="slider" min="0" max="64" value="24">
@@ -614,24 +638,12 @@
                         </div>
                         <div class="setting-hint" data-i18n="sc.areaWidthHint">限制图标区域的水平范围，可切换使用 px 或百分比测量</div>
                     </div>
-                    <div class="setting-item">
-                        <div class="switch-row">
-                            <span class="setting-label" data-i18n="sc.iconGlass">图标玻璃效果</span>
-                            <label class="switch">
-                                <input type="checkbox" id="icon-glass-toggle" checked>
-                                <span class="switch-slider"></span>
-                            </label>
-                        </div>
-                        <div class="setting-hint" data-i18n="sc.iconGlassHint">开启后图标的背景将使用与其他元素相同的毛玻璃效果，可能需要更多性能</div>
                     </div>
-                    <div class="setting-item" id="icon-bg-item">
-                        <label class="setting-label" data-i18n="sc.bgOpacity">图标背景透明度</label>
-                        <div class="slider-container">
-                            <input type="range" id="icon-bg-slider" class="slider" min="0" max="100" value="70">
-                            <span class="slider-value" id="icon-bg-value">70%</span>
-                        </div>
-                        <div class="setting-hint" data-i18n="sc.bgOpacityHint">调整纯色背景的透明度</div>
-                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3 class="section-title" data-i18n="sc.actionSection">图标行为</h3>
+                    <div class="settings-group-card">
                     <div class="setting-item">
                         <div class="switch-row">
                             <span class="setting-label" data-i18n="sc.openNewTab">在新标签页打开</span>

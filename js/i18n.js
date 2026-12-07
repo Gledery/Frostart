@@ -167,6 +167,8 @@ const I18N = (function () {
 
         /* 图标设置 */
         'sc.appearanceSection': '图标外观',
+        'sc.layoutSection': '图标布局',
+        'sc.actionSection': '图标行为',
         'sc.textSection': '图标文字',
         'sc.listSection': '快捷方式',
         'sc.iconSize': '图标大小',
@@ -624,6 +626,8 @@ const I18N = (function () {
 
         /* icon settings */
         'sc.appearanceSection': 'Icon appearance',
+        'sc.layoutSection': 'Icon layout',
+        'sc.actionSection': 'Icon behavior',
         'sc.textSection': 'Icon labels',
         'sc.listSection': 'Shortcuts',
         'sc.iconSize': 'Icon size',

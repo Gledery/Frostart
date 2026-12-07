@@ -1193,7 +1193,7 @@ function openIconEditor(options) {
     scaleSlider.value = clamp(scalePct, 50, 400);
     scaleValue.textContent = `${scaleSlider.value}%`;
 
-    // 底座背景：开关关闭 = 用设置里的底色；存量透明档（bgColor 'transparent'）映射为自定义 + 不透明度 0
+    // 背景填充：开关关闭 = 用设置里的底色；存量透明档（bgColor 'transparent'）映射为自定义 + 不透明度 0
     iconEditorState.customBg = false;
     iconEditorState.bgColor = '#ffffff';
     iconEditorState.bgOpacity = 100;

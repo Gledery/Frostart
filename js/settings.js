@@ -32,7 +32,7 @@ const SettingsManager = {
         opacity: 100,
         iconSize: 72,
         borderRadius: 24,
-        // 图标玻璃底座开关：开启时图标底座叠加 backdrop-filter 与泛光
+        // 图标玻璃效果开关：开启时图标背景叠加 backdrop-filter 与泛光
         iconGlass: true,
         iconBgOpacity: 70,
         shortcutGap: 24,
