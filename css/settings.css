@@ -350,7 +350,6 @@
 .tab-btn.active {
     color: var(--text-on-accent);
     background-color: var(--accent-color);
-    border-color: var(--border-surface);
     box-shadow: var(--glass-edge-glow);
 }
 
@@ -444,7 +443,7 @@
     transition: background-color var(--time-normal) var(--easing-standard),
                 transform var(--time-fast) var(--easing-standard),
                 box-shadow var(--time-fast) var(--easing-standard);
-    box-shadow: var(--glass-edge-glow);
+    box-shadow: var(--shadow-inset), var(--glass-edge-glow);
 }
 
 .switch-slider::before {
@@ -473,19 +472,19 @@
 @media (hover: hover) {
     .switch:hover .switch-slider {
         transform: scale(1.05);
-        box-shadow: var(--glass-edge-glow), 0 2px 8px rgba(0, 0, 0, 0.14);
+        box-shadow: var(--shadow-inset), var(--glass-edge-glow), 0 2px 8px rgba(0, 0, 0, 0.14);
     }
 }
 
 /* 按下(:active)：回缩 + 落影收缩，优先级高于悬停 */
 .switch:active .switch-slider {
     transform: scale(0.9);
-    box-shadow: var(--glass-edge-glow), 0 1px 3px rgba(0, 0, 0, 0.12);
+    box-shadow: var(--shadow-inset), var(--glass-edge-glow), 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
 /* 键盘聚焦：可见焦点环 */
 .switch input:focus-visible + .switch-slider {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 40%, transparent), var(--glass-edge-glow);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 40%, transparent), var(--shadow-inset), var(--glass-edge-glow);
 }
 
 /* 带文字标签的开关（如“跟随渐变”） */
