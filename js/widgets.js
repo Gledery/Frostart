@@ -551,8 +551,8 @@ function renderShortcuts() {
 
     // 入场动画只在首次渲染时播放，后续重渲染（编辑/删除/排序）不再重播
     const isFirstRender = !container.dataset.entered;
-    container.innerHTML = shortcuts.map((shortcut, index) => `
-        <div class="shortcut-item" draggable="true" data-id="${shortcut.id}" data-url="${escapeHtml(shortcut.url)}"${isFirstRender ? ` style="animation-delay: ${0.5 + index * 0.05}s"` : ''}>
+    container.innerHTML = shortcuts.map(shortcut => `
+        <div class="shortcut-item" draggable="true" data-id="${shortcut.id}" data-url="${escapeHtml(shortcut.url)}"${isFirstRender ? ' data-enter' : ''}>
             <div class="shortcut-icon"${iconStyleToBg(shortcut.iconStyle) ? ` style="${iconStyleToBg(shortcut.iconStyle)}"` : ''}>
                 ${getShortcutIcon(shortcut)}
             </div>

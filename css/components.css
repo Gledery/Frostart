@@ -194,6 +194,8 @@
 /* =========================================
    快捷方式
    ========================================= */
+/* 容器保持静态：生效中的透明度动画若出现在玻璃图标的祖先上会成为 backdrop root，
+   隔断 backdrop-filter 对壁纸的采样，毛玻璃无法正常出现 */
 .shortcuts-container {
     display: flex;
     flex-wrap: wrap;
@@ -201,8 +203,13 @@
     gap: var(--shortcut-gap);
     width: 100%;
     max-width: var(--icon-max-width);
-    opacity: 0;
-    animation: enter-fade-up var(--time-slow) var(--easing-enter) forwards;
+}
+
+/* 入场动画作用于图标与文字自身（自身动画不影响自身的 backdrop-filter 采样）；
+   仅首屏渲染的节点带 data-enter，编辑/删除/排序等重渲染不重播 */
+.shortcut-item[data-enter] .shortcut-icon,
+.shortcut-item[data-enter] .shortcut-name {
+    animation: enter-fade-up var(--time-slow) var(--easing-enter) backwards;
     animation-delay: 0.45s;
 }
 
@@ -259,7 +266,7 @@ body.hide-shortcut-names .shortcut-item {
 }
 
 /* 图标玻璃态：backdrop-filter 只在此态存在，图标数量不再线性放大模糊开销；
-   填充改用全局玻璃色，与搜索框等同款材质（--icon-bg 仅实色态生效） */
+   填充不在此覆盖，玻璃态与实色态共用 --icon-bg，浓度始终由透明度滑块驱动 */
 body.icon-glass .shortcut-icon {
     backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
     -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
@@ -707,7 +714,8 @@ body.icon-glass .shortcut-icon {
 
     .time-display,
     .search-box,
-    .shortcuts-container {
+    .shortcut-icon,
+    .shortcut-name {
         opacity: 1 !important;
         animation: none !important;
     }
