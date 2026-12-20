@@ -216,6 +216,8 @@ html.slider-adjusting {
     --settings-icon-color: var(--text-primary);
     /* 主题色等实心表面上的文字（强调按钮、徽标、深色 toast、开关滑块） */
     --text-on-accent: #ffffff;
+    /* 开关滑钮：白色玻璃填充，两主题同值，不随深色模式变色 */
+    --switch-thumb: rgba(255, 255, 255, 0.68);
     /* 危险色系：错误文本 / 危险按钮 / 更新红点，深浅变体在 [data-theme] 取 */
     --danger-fg: #d94545;
     --danger-strong: #c93535;
