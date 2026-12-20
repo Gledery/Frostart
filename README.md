@@ -17,9 +17,9 @@
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/light-settings.webp" alt="浅色模式设置面板"></td>
+    <td><img src="docs/screenshots/warm-settings.webp" alt="暖调光斑与设置抽屉"></td>
+    <td><img src="docs/screenshots/light-search.webp" alt="图片壁纸与搜索引擎面板"></td>
     <td><img src="docs/screenshots/dark-wallpaper.webp" alt="深色模式图片壁纸"></td>
-    <td><img src="docs/screenshots/warm-serif.webp" alt="米色光斑与衬线时钟"></td>
   </tr>
 </table>
 
@@ -118,7 +118,7 @@ Frostart/
 │   ├── kaomoji.js         # 角落颜文字
 │   └── utils/             # 数学 / 字符串 / 色彩 / 字体 / 版本 / 图标工具函数
 ├── icons/                 # 扩展图标、内置引擎图标与 UI 图标精灵表（ui-sprite.svg）
-├── docs/                  # 截图与文档用图片
+├── docs/                  # 截图与文档用图片；screenshots/configs/ 为截图配套的配置导出
 ├── PRIVACY.md             # 权限与隐私说明
 └── LICENSE                # GPL-3.0
 ```
