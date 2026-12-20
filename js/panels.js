@@ -475,31 +475,10 @@ function applyClockFont(fontName) {
     const root = document.documentElement;
     if (!fontName || !fontName.trim()) {
         root.style.removeProperty('--clock-font');
-        removeFontLink('clock-font-link');
         return;
     }
 
     root.style.setProperty('--clock-font', fontName);
-    loadGoogleFont(fontName, 'clock-font-link', '300;400;500;600;700;800');
-}
-
-function preloadClockFontPreviews() {
-    const families = [...new Set(
-        [...document.querySelectorAll('[data-clock-font]')]
-            .map(btn => (btn.dataset.clockFont || '').trim())
-            .filter(Boolean)
-    )];
-    if (families.length === 0) return;
-
-    const familyParams = families
-        .map(f => `family=${f.replace(/\s+/g, '+')}:wght@400`)
-        .sort()
-        .join('&');
-    const link = document.createElement('link');
-    link.id = 'clock-font-previews-link';
-    link.rel = 'stylesheet';
-    link.href = `https://fonts.googleapis.com/css2?${familyParams}&display=swap`;
-    document.head.appendChild(link);
 }
 
 function initClockFont() {
@@ -511,12 +490,6 @@ function initClockFont() {
             updateClockFontPresets(font);
         });
     });
-
-    // 惰性加载预览字体：首次打开设置时引入，确保预览按钮能显示各自字形
-    const settingsBtn = document.getElementById('settings-btn');
-    if (settingsBtn) {
-        settingsBtn.addEventListener('click', preloadClockFontPreviews, { once: true });
-    }
 }
 
 function updateClockFontPresets(currentFont) {

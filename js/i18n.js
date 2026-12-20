@@ -110,7 +110,7 @@ const I18N = (function () {
         'text.fontZcool': '站酷小薇',
         'text.fontLongCang': '龙藏体',
         'text.customFontName': '自定义字体名称',
-        'text.customFontHint': '选择预设或输入 Google 字体名。',
+        'text.customFontHint': '选择预设或输入 Google 字体名，自定义字体需要联网加载',
 
         /* 壁纸 */
         'wp.sectionTitle': '壁纸',
@@ -570,7 +570,7 @@ const I18N = (function () {
         'text.fontZcool': 'ZCOOL XiaoWei',
         'text.fontLongCang': 'Long Cang',
         'text.customFontName': 'Custom font name',
-        'text.customFontHint': 'Pick a preset or enter a Google font name',
+        'text.customFontHint': 'Pick a preset or enter a Google font name (custom fonts load from the network)',
 
         /* wallpaper */
         'wp.sectionTitle': 'Wallpaper',

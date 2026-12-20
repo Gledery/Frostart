@@ -1,0 +1,160 @@
+/* =========================================
+   fonts.css  —  本地字体资产
+   职责：扩展内打包字体的 @font-face 声明，消除字体加载的网络依赖
+   加载顺序：tokens.css 之后、base.css 之前（声明需先于任何字体消费）
+   说明：
+   - 主字体 HarmonyOS Sans SC：优先 local() 使用系统已安装字体，否则读取
+     扩展内子集（GB2312 一级常用字 3755 字 + 全部界面文案封闭集 + ASCII，
+     400/500/700 三档字重，按 CSS 实际使用字重打包）
+   - 时钟字体预设：数字/冒号/AM/PM/空格子集，400/500 两档字重（正文 500、
+     预览 400）；单字重字体（Major Mono Display / DM Serif Display / Audiowide）
+     仅 400，500 档由浏览器就近取 400，与 Google Fonts 在线版行为一致
+   - family 名与在线版一致，存量设置值无需迁移
+   - 子集由 tools/generate-font-subsets.py 生成，新增预设字体或新增含新
+     汉字的界面文案后需重新生成并提交产物（见 AGENTS.md「字体资产」）
+   ========================================= */
+
+/* HarmonyOS Sans SC（主字体） */
+@font-face {
+    font-family: "HarmonyOS Sans SC";
+    src: local("HarmonyOS Sans SC Regular"), local("HarmonyOS Sans SC"),
+         url("../fonts/harmonyos-sans-sc-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "HarmonyOS Sans SC";
+    src: local("HarmonyOS Sans SC Medium"),
+         url("../fonts/harmonyos-sans-sc-500.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+}
+@font-face {
+    font-family: "HarmonyOS Sans SC";
+    src: local("HarmonyOS Sans SC Bold"),
+         url("../fonts/harmonyos-sans-sc-700.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+}
+
+/* Outfit */
+@font-face {
+    font-family: "Outfit";
+    src: url("../fonts/outfit-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Outfit";
+    src: url("../fonts/outfit-500.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+}
+
+/* Space Grotesk */
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("../fonts/space-grotesk-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("../fonts/space-grotesk-500.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+}
+
+/* Unbounded */
+@font-face {
+    font-family: "Unbounded";
+    src: url("../fonts/unbounded-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Unbounded";
+    src: url("../fonts/unbounded-500.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+}
+
+/* Orbitron */
+@font-face {
+    font-family: "Orbitron";
+    src: url("../fonts/orbitron-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Orbitron";
+    src: url("../fonts/orbitron-500.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+}
+
+/* Major Mono Display（单字重） */
+@font-face {
+    font-family: "Major Mono Display";
+    src: url("../fonts/major-mono-display-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+/* JetBrains Mono */
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("../fonts/jetbrains-mono-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("../fonts/jetbrains-mono-500.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+}
+
+/* Playfair Display */
+@font-face {
+    font-family: "Playfair Display";
+    src: url("../fonts/playfair-display-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Playfair Display";
+    src: url("../fonts/playfair-display-500.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+}
+
+/* DM Serif Display（单字重） */
+@font-face {
+    font-family: "DM Serif Display";
+    src: url("../fonts/dm-serif-display-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+/* DM Mono */
+@font-face {
+    font-family: "DM Mono";
+    src: url("../fonts/dm-mono-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "DM Mono";
+    src: url("../fonts/dm-mono-500.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+}
+
+/* Audiowide（单字重） */
+@font-face {
+    font-family: "Audiowide";
+    src: url("../fonts/audiowide-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}

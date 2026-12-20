@@ -97,6 +97,7 @@ Frostart/
 ├── index.html             # 落地页
 ├── css/
 │   ├── tokens.css         # 设计令牌（@property / 主题变量）
+│   ├── fonts.css          # 打包字体的 @font-face 声明
 │   ├── base.css           # 重置 / 壁纸系统 / 玻璃效果
 │   ├── settings.css       # 设置抽屉框架与通用控件
 │   ├── panels.css         # 设置面板内容区块
@@ -117,6 +118,8 @@ Frostart/
 │   ├── packager.js        # 网页版下载正式安装包入口
 │   ├── kaomoji.js         # 角落颜文字
 │   └── utils/             # 数学 / 字符串 / 色彩 / 字体 / 版本 / 图标工具函数
+├── fonts/                 # 打包字体子集（主字体 + 时钟预设，随扩展分发，含字体许可）
+├── tools/                 # 本地工艺脚本（字体子集生成）
 ├── icons/                 # 扩展图标、内置引擎图标与 UI 图标精灵表（ui-sprite.svg）
 ├── docs/                  # 截图与文档用图片；screenshots/configs/ 为截图配套的配置导出
 ├── PRIVACY.md             # 权限与隐私说明
@@ -162,6 +165,8 @@ Frostart/
 [GPL-3.0](./LICENSE) © 灰鸢 Gledery
 
 界面图标取自 [Lucide Icons](https://lucide.dev)（ISC 许可），vendored 在 [icons/ui-sprite.svg](./icons/ui-sprite.svg)
+
+界面字体为 HarmonyOS Sans SC（HarmonyOS Sans Fonts License，许可全文见 [fonts/LICENSE-HarmonyOS-Sans.txt](./fonts/LICENSE-HarmonyOS-Sans.txt)）；时钟字体预设取自 [Google Fonts](https://fonts.google.com)（SIL OFL 1.1），声明见 [fonts/LICENSE-Google-Fonts.txt](./fonts/LICENSE-Google-Fonts.txt)。字体以子集形式打包在扩展内，运行时不请求任何字体 CDN
 
 ---
 

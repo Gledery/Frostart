@@ -61,6 +61,7 @@
 
   core.js 顶部有完整说明。调换顺序会导致 `Frostart.state` / `SettingsManager` / `versions` 等全局未定义就直接被引用。需要新模块时先确认它在链中的位置、保留 `defer`，再问维护者
 - **配置存储走 `chrome.storage.local`**：键名 `frostartSettings`（见 [settings.js](./js/settings.js)）。为了消除首屏 FOUC，会同步从 `localStorage` 读一份缓存抢先应用 CSS 变量（[core.js](./js/core.js) `DOMContentLoaded` 前 30 行）。改存储结构时两层都要兼容，否则用户配置会丢或闪
+- **字体资产本地打包，运行时零字体网络请求**：主字体 HarmonyOS Sans SC 与时钟字体预设的子集 woff2 在 [fonts/](./fonts) 目录，由 [tools/generate-font-subsets.py](./tools/generate-font-subsets.py) 生成，`@font-face` 声明统一在 [css/fonts.css](./css/fonts.css)。子集字符集 = GB2312 一级常用字 ∪ 全部 JS 字符串字面量 ∪ ASCII ∪ 日期汉字，界面文案用了子集外的生僻字会回退系统字体。新增时钟字体预设、新增含新汉字的界面文案（i18n 词典 / changelog 条目 / 颜文字池）后，运行该脚本重新生成并提交产物；时钟子集只含数字/冒号/AM/PM/空格，时钟仅显示这些字符
 - **壁纸颜色变量是 `@property` 注册的类型化属性**：`--wp-c1` / `--wp-c2` / `--wp-angle` / `--wp-solid` / `--blob-*` 都在 [tokens.css](./css/tokens.css) 用 `@property` 声明了 `<color>` / `<angle>` 类型，**这是壁纸切换能平滑过渡的前提**。不要把它们改成普通 `--var`，否则颜色变化会突变。主题体系同理：所有随主题过渡的 `<color>` 变量（文本色、玻璃泛光分量、玻璃边框等）都要 `@property` 注册，并加入 [tokens.css](./css/tokens.css) `:root` 的 0.8s transition 清单，漏掉任何一个，主题切换时那个颜色就会直接跳变
 - **MV3 service worker 不稳定**：不要依赖持久后台任务，时钟已经做了"标签页隐藏时暂停"（`0.1.13`），新增定时器类逻辑要考虑页面随时可能被冻结
 - **面向用户的下载入口只分发最新正式 Release 的资产**：网页版的"下载安装包"走 GitHub Releases（手动上传的安装 ZIP 优先，自动生成的源码 ZIP 兜底），禁止把工作树或部署目录里的文件自行打包后发给用户

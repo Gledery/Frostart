@@ -1,0 +1,6 @@
+时钟字体预设（Outfit / Space Grotesk / Unbounded / Orbitron / Major Mono Display /
+JetBrains Mono / Playfair Display / DM Serif Display / DM Mono / Audiowide）的
+字形来自 Google Fonts（https://fonts.google.com/），均以 SIL Open Font License 1.1
+授权发布，本仓库的子集文件依该许可随扩展分发，各字体版权归其原作者所有。
+
+OFL 1.1 全文：https://openfontlicense.org/

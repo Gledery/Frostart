@@ -1,37 +1,8 @@
 /* =========================================
    基础层：重置 / body / 全局过渡 / 壁纸系统 / 玻璃效果 / 主布局 / 时间显示
    —— 不含任何组件样式
+   字体的 @font-face 声明在 fonts.css（扩展内打包，零网络依赖）
    ========================================= */
-
-/* HarmonyOS Sans SC：优先使用本地已安装字体，否则从 jsDelivr npm CDN 加载 woff2 */
-@font-face {
-    font-family: "HarmonyOS Sans SC";
-    src: local("HarmonyOS Sans SC Light"),
-         url("https://cdn.jsdelivr.net/npm/@ayahub/webfont-harmony-sans-sc@1.0.0/fonts/HarmonyOS_Sans_SC_Light.woff2") format("woff2");
-    font-weight: 300;
-    font-display: swap;
-}
-@font-face {
-    font-family: "HarmonyOS Sans SC";
-    src: local("HarmonyOS Sans SC Regular"), local("HarmonyOS Sans SC"),
-         url("https://cdn.jsdelivr.net/npm/@ayahub/webfont-harmony-sans-sc@1.0.0/fonts/HarmonyOS_Sans_SC_Regular.woff2") format("woff2");
-    font-weight: 400;
-    font-display: swap;
-}
-@font-face {
-    font-family: "HarmonyOS Sans SC";
-    src: local("HarmonyOS Sans SC Medium"),
-         url("https://cdn.jsdelivr.net/npm/@ayahub/webfont-harmony-sans-sc@1.0.0/fonts/HarmonyOS_Sans_SC_Medium.woff2") format("woff2");
-    font-weight: 500;
-    font-display: swap;
-}
-@font-face {
-    font-family: "HarmonyOS Sans SC";
-    src: local("HarmonyOS Sans SC Bold"),
-         url("https://cdn.jsdelivr.net/npm/@ayahub/webfont-harmony-sans-sc@1.0.0/fonts/HarmonyOS_Sans_SC_Bold.woff2") format("woff2");
-    font-weight: 700;
-    font-display: swap;
-}
 
 *,
 *::before,
