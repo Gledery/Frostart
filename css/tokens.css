@@ -151,6 +151,70 @@
     initial-value: rgb(131 131 145 / 0.26);
 }
 
+/* JS 在主题切换时突变更新的颜色变量（applyTextColors 写入文本色）与
+   随主题取值的散装颜色：注册为类型化属性并加入 :root 插值清单后，
+   setProperty 的静态写入也会走 0.8s 平滑，消除瞬跳与节奏脱节 */
+@property --clock-color {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #ffffff;
+}
+@property --date-color {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgba(255, 255, 255, 0.82);
+}
+@property --shortcut-name-color {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgba(255, 255, 255, 0.82);
+}
+@property --search-text-color {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #1a1a2a;
+}
+@property --search-placeholder-color {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #6a6a7a;
+}
+@property --settings-icon-color {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #1a1a2a;
+}
+@property --danger-fg {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #d94545;
+}
+@property --danger-strong {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #c93535;
+}
+@property --danger-strong-hover {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #b52828;
+}
+@property --danger-dot {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #e84545;
+}
+@property --wallpaper-mask-color {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgba(255, 255, 255, 0.45);
+}
+@property --border-popover-color {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgba(255, 255, 255, 0.4);
+}
+
 /* 滑块调整窗口：暂停根节点的令牌插值，让 --icon-bg 等注册变量的变化立即生效，停手后恢复 */
 html.slider-adjusting {
     transition: none;
@@ -176,7 +240,19 @@ html.slider-adjusting {
         --edge-glow-c3 var(--time-slow) ease,
         --edge-glow-c4 var(--time-slow) ease,
         --border-glass var(--time-slow) ease,
-        --border-surface var(--time-slow) ease;
+        --border-surface var(--time-slow) ease,
+        --clock-color var(--time-slow) ease,
+        --date-color var(--time-slow) ease,
+        --shortcut-name-color var(--time-slow) ease,
+        --search-text-color var(--time-slow) ease,
+        --search-placeholder-color var(--time-slow) ease,
+        --settings-icon-color var(--time-slow) ease,
+        --danger-fg var(--time-slow) ease,
+        --danger-strong var(--time-slow) ease,
+        --danger-strong-hover var(--time-slow) ease,
+        --danger-dot var(--time-slow) ease,
+        --wallpaper-mask-color var(--time-slow) ease,
+        --border-popover-color var(--time-slow) ease;
     /* 毛玻璃可调参数 */
     --blur-amount: 20px;
     --glass-opacity: 1;
@@ -265,6 +341,9 @@ html.slider-adjusting {
     --time-normal: 0.3s;
     --time-slow: 0.8s;
     --time-page: 0.6s;
+    /* 主题/主题色切换窗口时长（JS 读取）：略长于根层 0.8s 插值，保证窗口
+       结束时插值已收尾，恢复元素过渡不会跳变 */
+    --theme-switch-window: 0.9s;
 
     /* 缓动曲线 */
     --easing-enter: cubic-bezier(0.2, 0.8, 0.4, 1);
@@ -309,7 +388,7 @@ html.slider-adjusting {
     --slider-track: rgba(255, 255, 255, calc(var(--bg-base-alpha) * 0.7));
     /* 浮层表面：菜单 / 下拉等叠在玻璃抽屉上的元素*/
     --surface-menu: rgba(255, 255, 255, 0.68);
-    --border-popover: 1px solid rgba(255, 255, 255, 0.4);
+    --border-popover-color: rgba(255, 255, 255, 0.4);
 }
 
 /* 深色主题 */
@@ -349,6 +428,6 @@ html.slider-adjusting {
     /* 浮层表面：backdrop-filter 会把卡片上的文字描边糊成亮雾，填充色无法抵消，
        必须用深色薄纱压低 backdrop 亮度。40% 基准灰下浮层合成亮度约等于卡片 */
     --surface-menu: color-mix(in srgb, var(--surface-dark-base) 40%, transparent);
-    --border-popover: 1px solid rgba(255, 255, 255, 0.12);
+    --border-popover-color: rgba(255, 255, 255, 0.12);
 }
 
