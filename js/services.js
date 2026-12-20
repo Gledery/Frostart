@@ -223,6 +223,9 @@ function applyTheme(theme) {
     const themeChanged = Frostart.state.themeAppliedOnce && root.getAttribute('data-theme') !== resolved;
     Frostart.state.themeAppliedOnce = true;
     root.setAttribute('data-theme', resolved);
+    // 主题切换窗口：值实际变化时屏蔽元素颜色过渡（transform/opacity 保留），
+    // 平滑完全交给 :root 变量插值；连点时重新挂起即可，插值自动重定向
+    if (themeChanged) holdColorTransitionWindow();
     // 深色基准色设置项仅在深色下可见
     updateDarkBaseVisibility();
     // 主题切换后 blob alpha 值变化，清除缓存以重新读取
@@ -274,14 +277,35 @@ function syncThemeUI() {
     if (select) FrostartSelect.setValue(select, SettingsManager.get('theme') || 'auto', true);
 }
 
+/* 主题/主题色切换窗口：挂 theme-switching 类期间元素颜色类过渡被 CSS 规则
+   临时禁用（transform/opacity 保留），颜色呈现完全交给 :root 变量插值；
+   窗口时长读 --theme-switch-window 令牌，略长于根层插值 0.8s，结束时插值
+   已收尾，恢复元素过渡不会跳变。连点时重复调用即可，计时器自动续期 */
+function holdColorTransitionWindow() {
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    clearTimeout(Frostart.state.themeSwitchWindowTimer);
+    const seconds = parseFloat(getComputedStyle(root).getPropertyValue('--theme-switch-window')) || 0.9;
+    Frostart.state.themeSwitchWindowTimer = setTimeout(() => {
+        root.classList.remove('theme-switching');
+    }, seconds * 1000);
+}
+
 /* 自定义主题色：非空时覆盖 --accent-color，空值则移除覆盖回归主题默认 */
 function applyAccentColor(color) {
     const root = document.documentElement;
-    if (color && typeof color === 'string') {
+    const valid = color && typeof color === 'string';
+    const prev = root.style.getPropertyValue('--accent-color').trim().toLowerCase();
+    if (valid) {
         root.style.setProperty('--accent-color', color);
     } else {
         root.style.removeProperty('--accent-color');
     }
+    // 主题色实际变化（非首次应用）时挂窗口：accent 消费者的元素颜色过渡
+    // 暂由根层插值接管，避免点色板时选中态、开关等追帧拖尾
+    const next = valid ? String(color).trim().toLowerCase() : '';
+    if (next !== prev && Frostart.state.accentAppliedOnce) holdColorTransitionWindow();
+    Frostart.state.accentAppliedOnce = true;
 }
 
 /* 同步主题色选择器选中态：哪个控件对应当前 accentColor。
@@ -357,11 +381,18 @@ function initAccentPicker() {
 /* 深色基准色：非空时覆盖 --surface-dark-base，空值则移除覆盖回归令牌默认 */
 function applyDarkBaseColor(color) {
     const root = document.documentElement;
-    if (color && typeof color === 'string') {
+    const valid = color && typeof color === 'string';
+    const prev = root.style.getPropertyValue('--surface-dark-base').trim().toLowerCase();
+    if (valid) {
         root.style.setProperty('--surface-dark-base', color);
     } else {
         root.style.removeProperty('--surface-dark-base');
     }
+    // 基准色本身不插值（直跳后派生变量的插值目标立即稳定），值变化时挂窗口，
+    // 让 --bg-primary 等派生变量的呈现完全交给根层插值
+    const next = valid ? String(color).trim().toLowerCase() : '';
+    if (next !== prev && Frostart.state.darkBaseAppliedOnce) holdColorTransitionWindow();
+    Frostart.state.darkBaseAppliedOnce = true;
 }
 
 /* 设置项仅在深色模式显示 */

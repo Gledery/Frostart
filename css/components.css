@@ -223,8 +223,6 @@
     cursor: pointer;
     transition:
         transform 0.3s cubic-bezier(0.2, 0.8, 0.4, 1),
-        background-color var(--time-normal) var(--easing-standard),
-        box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.4, 1),
         opacity var(--time-fast) var(--easing-standard);
 }
 
@@ -261,8 +259,7 @@ body.hide-shortcut-names .shortcut-item {
     overflow: hidden;
     transition:
         transform var(--time-fast) ease,
-        box-shadow var(--time-normal) var(--easing-standard),
-        background-color var(--time-normal) var(--easing-standard);
+        box-shadow var(--time-normal) var(--easing-standard);
 }
 
 /* 图标玻璃态：backdrop-filter 只在此态存在，图标数量不再线性放大模糊开销；
@@ -313,7 +310,6 @@ body.icon-glass .shortcut-icon {
     white-space: nowrap;
     text-align: center;
     text-shadow: var(--text-shadow-strong);
-    transition: color var(--time-normal) var(--easing-standard);
 }
 
 /* =========================================
@@ -331,8 +327,7 @@ body.icon-glass .shortcut-icon {
     justify-content: center;
     box-shadow: var(--shadow-md), var(--glass-edge-glow);
     transition:
-        transform var(--time-fast) var(--easing-standard),
-        background-color var(--time-fast) var(--easing-standard);
+        transform var(--time-fast) var(--easing-standard);
     will-change: transform;
     z-index: 50;
     opacity: 0;

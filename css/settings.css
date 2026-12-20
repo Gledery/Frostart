@@ -181,7 +181,7 @@
     overscroll-behavior: contain;
     padding: 6px;
     background-color: var(--surface-menu);
-    border: var(--border-popover);
+    border: 1px solid var(--border-popover-color);
     border-radius: calc(var(--settings-search-height) / 2);
     box-shadow: var(--shadow-xl), var(--glass-edge-glow-elevated);
     /* 显隐过渡：收起时不可交互，展开从顶部轻微下落；
@@ -332,7 +332,6 @@
     transition:
         color var(--time-fast) var(--easing-standard),
         background-color var(--time-fast) var(--easing-standard),
-        border-color var(--time-fast) var(--easing-standard),
         box-shadow var(--time-fast) var(--easing-standard),
         transform var(--time-fast) var(--easing-standard);
 }
@@ -768,7 +767,6 @@
     transition:
         transform var(--time-fast) var(--easing-standard),
         background-color var(--time-fast) var(--easing-standard),
-        box-shadow var(--time-fast) var(--easing-standard),
         color var(--time-fast) var(--easing-standard),
         border-color var(--time-fast) var(--easing-standard),
         opacity var(--time-fast) var(--easing-standard);
@@ -910,7 +908,6 @@
     width: 20px;
     height: 20px;
     color: var(--text-secondary);
-    transition: color var(--time-normal) ease;
 }
 
 .option-btn:hover {
@@ -1007,7 +1004,7 @@
     max-height: 240px;
     overflow-y: auto;
     background-color: var(--surface-menu);
-    border: var(--border-popover);
+    border: 1px solid var(--border-popover-color);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-lg), var(--glass-edge-glow-elevated);
     opacity: 0;

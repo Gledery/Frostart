@@ -241,6 +241,17 @@ html.wp-instant,
     transition: none !important;
 }
 
+/* 主题/主题色切换窗口（类挂 html，JS 在值实际变化时挂起 --theme-switch-window）：
+   窗口内颜色类属性一律去过渡，颜色呈现完全交给 :root 变量插值——元素自带的
+   0.15~0.3s 颜色过渡会在根层 0.8s 插值期间逐帧重启追赶，呈现拖尾。只覆盖属性
+   清单、不覆盖时长与缓动，窗口内的按压、滑入、淡出等交互动画不受影响。
+   body 与壁纸层排除在外，保留各自的 --wp-* / --blob-* 插值 */
+html.theme-switching *:not(body):not(.wallpaper-layer):not(.wallpaper-image):not(.wallpaper-mask):not(.blob),
+html.theme-switching *:not(body):not(.wallpaper-layer):not(.wallpaper-image):not(.wallpaper-mask):not(.blob)::before,
+html.theme-switching *:not(body):not(.wallpaper-layer):not(.wallpaper-image):not(.wallpaper-mask):not(.blob)::after {
+    transition-property: transform, opacity, visibility, filter !important;
+}
+
 /* =========================================
    玻璃效果
    ========================================= */
@@ -314,7 +325,6 @@ html.wp-instant,
     color: var(--clock-color);
     text-shadow: var(--text-shadow-strong);
     font-variant-numeric: tabular-nums;
-    transition: color var(--time-normal) var(--easing-standard);
 }
 
 .date {
@@ -324,6 +334,5 @@ html.wp-instant,
     color: var(--date-color);
     margin-top: 14px;
     text-shadow: var(--text-shadow-strong);
-    transition: color var(--time-normal) var(--easing-standard);
 }
 
