@@ -27,16 +27,38 @@ Frostart.state = {
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // 1. 同步从 localStorage 读取缓存的设置，抢先应用 CSS 变量（消除首屏闪烁）
-    const cached = SettingsManager.loadSync();
-    if (cached) {
-        applyTheme(cached.theme);
-        applyLayoutVars(cached);
+    // 1. 首屏同步初始化：用 localStorage 镜像（缺失时用默认值）完整渲染首屏，
+    //    时钟文本、快捷方式、引擎图标、文本色在首帧前全部就位，消除
+    //    「首绘只有搜索框、其余元素等 chrome.storage 异步返回后才补齐」的布局跳动
+    if (!SettingsManager.loadSync()) {
+        SettingsManager.settings = { ...SettingsManager.defaultSettings };
     }
-    // 2. 异步从 chrome.storage 读取权威设置，完整初始化
-    await SettingsManager.load();
-    I18N.setLang(SettingsManager.get('lang') || 'auto');
     initializeApp();
+
+    // 2. 权威设置校正：chrome.storage 返回后对账（镜像缺失或过期的场景）。
+    //    挂 wp-instant 瞬时应用，差异不产生过渡动画；语言变化走完整刷新路径
+    await SettingsManager.load();
+    const langBefore = I18N.lang;
+    I18N.setLang(SettingsManager.get('lang') || 'auto');
+    document.documentElement.classList.add('wp-instant');
+    applyTheme(SettingsManager.get('theme'));
+    if (I18N.lang !== langBefore) {
+        applyLanguageChange();
+    } else {
+        applySettings();
+        updateTime();
+        renderShortcuts();
+        renderShortcutsList();
+        renderCustomEngines();
+        renderEnginePopup();
+        rebuildSettingsSearchIndex();
+    }
+    // 颜文字开关校正（镜像缺失时按默认值开启过）
+    const kaomojiEnabled = SettingsManager.get('kaomoji') !== false;
+    const kaomojiToggle = document.getElementById('kaomoji-toggle');
+    if (kaomojiToggle) kaomojiToggle.checked = kaomojiEnabled;
+    applyKaomojiState(kaomojiEnabled);
+    requestAnimationFrame(() => document.documentElement.classList.remove('wp-instant'));
 });
 
 function initializeApp() {
@@ -146,18 +168,19 @@ function applySettings() {
 /* =========================================
    角落颜文字开关
    ========================================= */
+/* 应用颜文字开关状态到组件（初始化与首屏校正共用） */
+function applyKaomojiState(enabled) {
+    if (!window.KaomojiWidget) return;
+    if (enabled) {
+        if (!window.KaomojiWidget.isActive()) window.KaomojiWidget.init();
+    } else {
+        if (window.KaomojiWidget.isActive()) window.KaomojiWidget.destroy();
+    }
+}
+
 function initKaomojiToggle() {
     const toggle = document.getElementById('kaomoji-toggle');
-    if (!toggle || !window.KaomojiWidget) return;
-
-    // 应用当前设置到组件
-    function applyKaomojiState(enabled) {
-        if (enabled) {
-            if (!window.KaomojiWidget.isActive()) window.KaomojiWidget.init();
-        } else {
-            if (window.KaomojiWidget.isActive()) window.KaomojiWidget.destroy();
-        }
-    }
+    if (!toggle) return;
 
     // 初始态
     toggle.checked = SettingsManager.get('kaomoji') !== false;
