@@ -546,9 +546,16 @@ function initTextColors() {
 
         picker.value = SettingsManager.get(key) || fallback;
 
+        // 拖动拾色器期间挂全局即时模式，颜色跟手不落后于光标；
+        // 面板关闭（change）恢复根层过渡，最终值已就位不会产生二次动画
         picker.addEventListener('input', () => {
+            document.documentElement.classList.add('wp-instant');
             SettingsManager.set(key, picker.value);
             applyTextColors(SettingsManager.getAll());
+        });
+
+        picker.addEventListener('change', () => {
+            document.documentElement.classList.remove('wp-instant');
         });
 
         if (reset) {
