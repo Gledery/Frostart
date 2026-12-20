@@ -36,8 +36,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     initializeApp();
 
     // 2. 权威设置校正：chrome.storage 返回后对账（镜像缺失或过期的场景）。
-    //    挂 wp-instant 瞬时应用，差异不产生过渡动画；语言变化走完整刷新路径
+    //    镜像与权威值一致时（常见路径）整段跳过——重渲染会替换掉正在播放
+    //    入场动画的元素；有差异时挂 wp-instant 瞬时应用，不产生过渡动画，
+    //    语言变化走完整刷新路径
+    const before = SettingsManager.settings;
     await SettingsManager.load();
+    const after = SettingsManager.settings;
+    const lightOf = ({ wallpaperImage, ...rest }) => rest;
+    const snapshot = (s) => JSON.stringify(s, Object.keys(s).sort());
+    const unchanged =
+        snapshot(lightOf(before)) === snapshot(lightOf(after)) &&
+        (before.wallpaperImage || '') === (after.wallpaperImage || '');
+    if (unchanged) return;
+
     const langBefore = I18N.lang;
     I18N.setLang(SettingsManager.get('lang') || 'auto');
     document.documentElement.classList.add('wp-instant');
