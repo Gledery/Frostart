@@ -1006,9 +1006,11 @@ const I18N = (function () {
     }
 
     /* 防闪烁：文案应用前隐藏 body（与壁纸三层防线同一思路）。
-       DOMContentLoaded 时替换完再显示。 */
+       统一等 DOMContentLoaded 再替换并显示：newtab 的 defer 链执行完时，
+       core.js 的首屏同步初始化也在同一 DCL 任务内完成，首帧即完整布局，
+       不存在「先显示空壳、再补内容」的中间态 */
     const hideStyle = document.createElement('style');
-    hideStyle.textContent = 'html.i18n-loading body{display:none !important}';
+    hideStyle.textContent = 'html.i18n-loading body{visibility:hidden !important}';
     document.documentElement.classList.add('i18n-loading');
     (document.head || document.documentElement).appendChild(hideStyle);
 
@@ -1018,10 +1020,10 @@ const I18N = (function () {
         document.documentElement.classList.remove('i18n-loading');
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', finish);
-    } else {
+    if (document.readyState === 'complete') {
         finish();
+    } else {
+        document.addEventListener('DOMContentLoaded', finish);
     }
 
     /* 运行时切换语言：lang 传 'zh'/'en' 显式指定，'auto' 或空则直接跟随浏览器

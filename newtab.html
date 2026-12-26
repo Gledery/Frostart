@@ -27,8 +27,9 @@
     <div class="wallpaper-mask" aria-hidden="true"></div>
 
     <!-- 首屏防闪体系（三层）：
-         1. html.i18n-loading 静态隐藏 body（规则在 base.css），i18n.js 应用完文案后移除，
-            body 不再等全部 JS 执行完才显示，消除首屏白屏
+         1. html.i18n-loading 静态隐藏 body（规则在 base.css），i18n.js 在 DOMContentLoaded
+            应用完文案后移除——core.js 的首屏同步初始化（时钟/快捷方式/文本色）也在同一
+            DCL 任务内完成，首帧即完整布局，不存在空壳中间态
          2. wp-cache.js 同步执行：壁纸 + 主题 + 尺寸等首屏视觉变量在主 JS 加载前从 localStorage 抢先应用，
             保证 body 显示的第一帧就是用户自己的外观（MV3 CSP 禁止内联脚本，必须外部文件同步加载）
          3. 其余脚本全部 defer：DOM 解析完即按文档顺序执行，依赖链顺序不变，
