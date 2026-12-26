@@ -58,11 +58,13 @@ const SettingsManager = {
         wallpaperMode: 'gradient',
         wallpaperImage: '',
         wallpaperUrl: '',
+        urlWallpaperData: '',
         wallpaperColor: '#e6eef7',
         wallpaperMask: 20,
         wallpaperBlur: 0,
-        // 必应每日壁纸：缓存的当日图片 URL / 日期 / 标题 / 版权（直连官方接口，按天刷新）
+        // 必应每日壁纸：缓存的当日图片 URL / 图片数据 / 日期 / 标题 / 版权（直连官方接口，按天刷新）
         bingWallpaperUrl: '',
+        bingWallpaperData: '',
         bingWallpaperDate: '',
         bingWallpaperTitle: '',
         bingWallpaperCopyright: '',
@@ -132,14 +134,15 @@ const SettingsManager = {
             const data = JSON.parse(raw);
             if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
             const settings = { ...this.defaultSettings, ...this._migrateSettings(data) };
-            // 镜像按体积设计不缓存壁纸图片；首屏图片从 frostartWpCache 补水
+            // 镜像按体积设计不缓存壁纸图片与图源数据；首屏图源从 frostartWpCache 补水
             // （它是首屏壁纸的既定载体，applyWallpaper 每次运行都保持其最新），
-            // 使首屏 applyWallpaper 能正常绘制图片层、回写缓存不丢图
+            // 使首屏 applyWallpaper 能正常绘制对应图层、回写缓存不丢图
             try {
                 const wp = JSON.parse(localStorage.getItem('frostartWpCache') || 'null');
-                if (wp && wp.image && settings.wallpaperMode === 'image') {
-                    settings.wallpaperImage = wp.image;
-                }
+                const imageField = settings.wallpaperMode === 'image' ? 'wallpaperImage'
+                    : settings.wallpaperMode === 'bing' ? 'bingWallpaperData'
+                    : settings.wallpaperMode === 'url' ? 'urlWallpaperData' : '';
+                if (wp && wp.image && imageField) settings[imageField] = wp.image;
             } catch (e) { /* 缓存损坏按无图处理 */ }
             this.settings = settings;
             return settings;
@@ -149,11 +152,13 @@ const SettingsManager = {
     },
 
     /* 把当前 settings 写入 localStorage 作为首屏快速缓存。
-       剔除 wallpaperImage：镜像的消费者（core.js 首屏变量 / page-theme / i18n）都只用小设置，
-       壁纸图片首屏由 frostartWpCache 独立键负责，避免每次保存同步序列化几 MB 的 base64 */
+       剔除 wallpaperImage / bingWallpaperData / urlWallpaperData 三个大字段：
+       镜像的消费者（core.js 首屏变量 / page-theme / i18n）都只用小设置，壁纸图源
+       首屏由 frostartWpCache 独立键负责（loadSync 时再补水回来），
+       避免每次保存同步序列化几百 KB 到几 MB 的图片文本 */
     _cacheToLocalStorage() {
         try {
-            const { wallpaperImage, ...light } = this.settings;
+            const { wallpaperImage, bingWallpaperData, urlWallpaperData, ...light } = this.settings;
             localStorage.setItem(this.STORAGE_KEY, JSON.stringify(light));
         } catch (e) { /* 放弃缓存 */ }
     },
@@ -224,7 +229,9 @@ const SettingsManager = {
         return new Promise((resolve) => {
             try {
                 this.settings.version = this.VERSION;
-                const { wallpaperImage, ...light } = this.settings;
+                // 备份与镜像同为轻设置：三个壁纸图源大字段可重新抓取（必应自动刷新、
+                // 网络图保留 URL 在线加载），图片本体走独立键增量更新
+                const { wallpaperImage, bingWallpaperData, urlWallpaperData, ...light } = this.settings;
                 const img = wallpaperImage || '';
 
                 if (typeof chrome !== 'undefined' && chrome.storage) {

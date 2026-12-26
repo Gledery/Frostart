@@ -134,8 +134,16 @@ function initWallpaperSettings() {
             return;
         }
         SettingsManager.set('wallpaperUrl', val);
+        SettingsManager.set('urlWallpaperData', '');
         selectWallpaperType('url');
         showToast(I18N.t('toast.wallpaperSet'));
+        // 抓取图片实体落库为 dataURL，断网时也能显示；失败时保持 URL 在线加载
+        fetchImageAsDataURL(val).then((data) => {
+            if (data) {
+                SettingsManager.set('urlWallpaperData', data);
+                applyWallpaper(SettingsManager.getAll());
+            }
+        });
     };
     document.getElementById('wallpaper-url-apply-btn').addEventListener('click', applyWallpaperUrl);
     urlInput.addEventListener('keydown', (e) => {
@@ -174,7 +182,12 @@ function initWallpaperSettings() {
     });
     document.getElementById('wallpaper-clear-ok').addEventListener('click', () => {
         clearOverlay.classList.remove('open');
-        SettingsManager.set(wallpaperClearTarget === 'url' ? 'wallpaperUrl' : 'wallpaperImage', '');
+        if (wallpaperClearTarget === 'url') {
+            SettingsManager.set('wallpaperUrl', '');
+            SettingsManager.set('urlWallpaperData', '');
+        } else {
+            SettingsManager.set('wallpaperImage', '');
+        }
         applyWallpaper(SettingsManager.getAll());
         updateWallpaperUI(SettingsManager.getAll());
     });

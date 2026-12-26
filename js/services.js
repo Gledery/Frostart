@@ -128,10 +128,14 @@ function applyWallpaper(settings) {
         imageLayer.style.backgroundImage = settings.wallpaperImage ? `url("${settings.wallpaperImage}")` : '';
     }
     if (bingLayer) {
-        bingLayer.style.backgroundImage = settings.bingWallpaperUrl ? `url("${settings.bingWallpaperUrl}")` : '';
+        bingLayer.style.backgroundImage = settings.bingWallpaperData
+            ? `url("${settings.bingWallpaperData}")`
+            : (settings.bingWallpaperUrl ? `url("${settings.bingWallpaperUrl}")` : '');
     }
     if (urlLayer) {
-        urlLayer.style.backgroundImage = settings.wallpaperUrl ? `url("${settings.wallpaperUrl}")` : '';
+        urlLayer.style.backgroundImage = settings.urlWallpaperData
+            ? `url("${settings.urlWallpaperData}")`
+            : (settings.wallpaperUrl ? `url("${settings.wallpaperUrl}")` : '');
     }
 
     // 纯色壁纸（写入类型化变量 --wp-solid，便于平滑过渡）
@@ -172,7 +176,8 @@ function applyWallpaper(settings) {
     const imageBlur = settings.wallpaperBlur || 0;
     document.documentElement.style.setProperty('--wallpaper-image-blur', `${imageBlur}px`);
 
-    // 写入首屏壁纸缓存，供 newtab.html 内联脚本在主 JS 加载前同步应用，消除首屏闪烁
+    // 写入首屏壁纸缓存，供 newtab.html 内联脚本在主 JS 加载前同步应用，消除首屏闪烁。
+    // image 字段取当前模式实际生效的图源（dataURL 优先，URL 兜底），断网时首绘仍有图
     writeWallpaperCache({
         mode: settings.wallpaperMode,
         wpSolid: settings.wallpaperColor || '',
@@ -184,9 +189,11 @@ function applyWallpaper(settings) {
         imageBlur,
         image: (settings.wallpaperMode === 'image' && settings.wallpaperImage)
             ? settings.wallpaperImage
-            : (settings.wallpaperMode === 'bing' && settings.bingWallpaperUrl)
-                ? settings.bingWallpaperUrl
-                : (settings.wallpaperMode === 'url' && settings.wallpaperUrl ? settings.wallpaperUrl : '')
+            : (settings.wallpaperMode === 'bing')
+                ? (settings.bingWallpaperData || settings.bingWallpaperUrl || '')
+                : (settings.wallpaperMode === 'url')
+                    ? (settings.urlWallpaperData || settings.wallpaperUrl || '')
+                    : ''
     });
 }
 
@@ -500,6 +507,31 @@ function applyTextColors(settings) {
    ========================================= */
 const BING_WALLPAPER_API = 'https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=zh-CN';
 
+/* 单张壁纸图源的本地上限：超过则不落库，保持 URL 在线加载（storage 配额保护） */
+const WALLPAPER_DATA_MAX_BYTES = 4 * 1024 * 1024;
+
+function blobToDataURL(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+    });
+}
+
+/* 抓取网络图片并转为 dataURL；超限、非图片或跨域失败时返回空串（降级用原 URL） */
+async function fetchImageAsDataURL(url) {
+    try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return '';
+        const blob = await res.blob();
+        if (!blob.type.startsWith('image/') || blob.size > WALLPAPER_DATA_MAX_BYTES) return '';
+        return await blobToDataURL(blob);
+    } catch (e) {
+        return '';
+    }
+}
+
 function getTodayDateStr() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -518,7 +550,11 @@ async function refreshBingWallpaper(force) {
         if (!img || !img.url) throw new Error('Bing API 未返回图片');
         const url = 'https://www.bing.com' + img.url;
 
+        // 图片实体落库为 dataURL：首绘与断网场景不再依赖网络；失败时降级用原 URL
+        const imageData = await fetchImageAsDataURL(url);
+
         SettingsManager.set('bingWallpaperUrl', url);
+        SettingsManager.set('bingWallpaperData', imageData);
         SettingsManager.set('bingWallpaperDate', today);
         SettingsManager.set('bingWallpaperTitle', img.title || '');
         SettingsManager.set('bingWallpaperCopyright', img.copyright || '');
