@@ -131,8 +131,18 @@ const SettingsManager = {
             if (!raw) return null;
             const data = JSON.parse(raw);
             if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
-            this.settings = { ...this.defaultSettings, ...this._migrateSettings(data) };
-            return this.settings;
+            const settings = { ...this.defaultSettings, ...this._migrateSettings(data) };
+            // 镜像按体积设计不缓存壁纸图片；首屏图片从 frostartWpCache 补水
+            // （它是首屏壁纸的既定载体，applyWallpaper 每次运行都保持其最新），
+            // 使首屏 applyWallpaper 能正常绘制图片层、回写缓存不丢图
+            try {
+                const wp = JSON.parse(localStorage.getItem('frostartWpCache') || 'null');
+                if (wp && wp.image && settings.wallpaperMode === 'image') {
+                    settings.wallpaperImage = wp.image;
+                }
+            } catch (e) { /* 缓存损坏按无图处理 */ }
+            this.settings = settings;
+            return settings;
         } catch (e) {
             return null;
         }
