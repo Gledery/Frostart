@@ -66,6 +66,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     requestAnimationFrame(() => document.documentElement.classList.remove('wp-instant'));
 });
 
+/* 空闲时段执行：非首屏必需的网络请求与后台任务延后到浏览器空闲时，
+   不与首屏渲染竞争；requestIdleCallback 不可用时退回短延时 */
+function whenIdle(fn) {
+    if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(fn);
+    } else {
+        setTimeout(fn, 2000);
+    }
+}
+
 function initializeApp() {
     initFaviconFallback();
     bindThemeButtons();        // 绑定主题按钮事件（只一次）
@@ -95,9 +105,9 @@ function initializeApp() {
     initStorageIndicator();
     initSliders();
     initWallpaperSettings();
-    // 必应每日壁纸：开屏按天检查并静默更新（已有当天缓存则直接复用）
+    // 必应每日壁纸：按天检查并静默更新（已有当天缓存则直接复用），挪入空闲时段
     if (SettingsManager.get('wallpaperMode') === 'bing') {
-        refreshBingWallpaper();
+        whenIdle(() => refreshBingWallpaper());
     }
     initSearchEngine();
     initFontSetting();
@@ -542,8 +552,8 @@ function initUpdateCheck() {
             }
         });
     }
-    // 打开新标签页时静默检查（受 6 小时节流控制）
-    checkForUpdates(false);
+    // 打开新标签页时静默检查（受 6 小时节流控制），挪入空闲时段
+    whenIdle(() => checkForUpdates(false));
 }
 
 /* 从 Release 响应解析版本号和下载地址。
