@@ -27,7 +27,6 @@
 - **尊重 `prefers-reduced-motion`**：[components.css](./css/components.css) 末尾有全局兜底关闭动画的媒体查询，新增持续型动画（脉冲、循环 keyframes）时要确认在 reduced-motion 下也被关掉
 - **入场动画**：页面载入即出现的元素（search-box、shortcut 等）走 CSS `@keyframes` + `animation-delay` 错峰入场（见 [components.css](./css/components.css)）；只有角落 Kaomoji 和 changelog hero 这种"需要 JS 确认 DOM 后再触发"的场景才用 `window.load` + `.animate-in`（见 [changelog.js](./js/changelog.js) 末尾）。**不要用 `setTimeout` 人工延迟**去防鬼畜，首屏壁纸已经有三层防闪烁防线（见下）
 - **永不动画 `backdrop-filter`**：模糊半径不进 transition / keyframes，需要动画时用 opacity 换挡；同一视口的 backdrop-filter 玻璃面控制在 4 个以内。图标玻璃已按需化——backdrop-filter 只在 `body.icon-glass .shortcut-icon` 上存在，不要加回 `.shortcut-icon` 基类，否则玻璃面积随图标数线性增长
-- **实际视觉效果由人类检查**：改完界面后不要自行开浏览器 Agent、自动化截图或起本地服务器去"验收"渲染效果，代码层面的自查（语法、引用、诊断）照常做，视觉确认留给维护者
 
 ---
 
@@ -101,6 +100,8 @@
 
 - 你的改动如果涉及用户可感知的变化，在 PR 里注明即可，**维护者会负责更新 changelog 和版本号**
 - **发版要点**：Release tag 必须与 `manifest.json` 的 `version` 保持一致；正式 Release 手动上传安装 ZIP 作为资产（网页版下载入口优先拉它）；推送 `v*` 到 release 分支触发网页版部署
+- 完整的发版流程、截图管线与历史习惯记录在本地 docs/dev/RELEASE_SOP.md（不入库），发版前先对照执行
+- README 与宣传用截图由维护者本人拍摄与更换（需在真实环境导入预设配置），需要更新截图时提醒维护者即可，AI 负责格式转换与入库
 
 ---
 

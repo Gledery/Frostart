@@ -121,7 +121,7 @@ Frostart/
 ├── fonts/                 # 打包字体子集（主字体 + 时钟预设，随扩展分发，含字体许可）
 ├── tools/                 # 本地工艺脚本（字体子集生成）
 ├── icons/                 # 扩展图标、内置引擎图标与 UI 图标精灵表（ui-sprite.svg）
-├── docs/                  # 截图与文档用图片；screenshots/configs/ 为截图配套的配置导出
+├── docs/                  # 截图与文档用图片
 ├── PRIVACY.md             # 权限与隐私说明
 └── LICENSE                # GPL-3.0
 ```
