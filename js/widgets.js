@@ -560,6 +560,7 @@ function renderShortcuts() {
         </div>
     `).join('');
     container.dataset.entered = '1';
+    upgradeFaviconPlaceholders(container);
 
     container.querySelectorAll('.shortcut-item').forEach(item => {
         item.addEventListener('click', () => openShortcut(item.dataset.url));
@@ -608,6 +609,7 @@ function renderShortcutsList() {
             </div>
         </div>
     `).join('');
+    upgradeFaviconPlaceholders(list);
 
     list.querySelectorAll('.edit-shortcut').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -656,23 +658,21 @@ function getShortcutIcon(shortcut, small = false) {
         return `<span class="fallback-icon">${escapeHtml(fallbackChar)}</span>`;
     }
 
-    // DuckDuckGo 的 favicon 服务更稳定
+    // 无自定义图标：网络 favicon 先用首字母占位，加载成功后无缝替换为真图标。
+    // 断网或慢网时图标区始终有字母，不再出现空白后字母突现
     const faviconUrl = `https://icons.duckduckgo.com/ip3/${domain}.ico`;
     return `
-        <img src="${faviconUrl}" 
-             alt="${escapeHtml(shortcut.name)}" 
-             class="shortcut-favicon"
-             data-fallback="${escapeHtml(fallbackChar)}">
+        <span class="fallback-icon" data-favicon="${escapeHtml(faviconUrl)}" data-name="${escapeHtml(shortcut.name)}">${escapeHtml(fallbackChar)}</span>
     `;
 }
 
-/* =========================================
-   图标 Fallback 处理
+/* 图标 Fallback 处理
    ========================================= */
 function initFaviconFallback() {
     document.addEventListener('error', function(e) {
         const target = e.target;
-        // 提前返回：只处理快捷方式图标的加载失败
+        // 提前返回：只处理快捷方式图标的加载失败（自定义图标路径；网络 favicon
+        // 走字母占位+加载替换，不会产生 img error）
         if (!target || !target.classList || !target.classList.contains('shortcut-favicon')) return;
         const fallback = target.dataset.fallback || '?';
         target.style.display = 'none';
@@ -681,6 +681,21 @@ function initFaviconFallback() {
         span.textContent = fallback;
         target.parentElement.appendChild(span);
     }, true);
+}
+
+/* 字母占位的网络图标：预加载成功后无缝替换为真图标；重渲染后占位已不在
+   DOM 中则放弃，由新一轮渲染重新发起 */
+function upgradeFaviconPlaceholders(container) {
+    container.querySelectorAll('.fallback-icon[data-favicon]').forEach((span) => {
+        const img = new Image();
+        img.className = 'shortcut-favicon';
+        img.alt = span.dataset.name || '';
+        img.addEventListener('load', () => {
+            if (!span.isConnected) return;
+            span.replaceWith(img);
+        });
+        img.src = span.dataset.favicon;
+    });
 }
 
 /* =========================================
