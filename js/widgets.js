@@ -843,6 +843,9 @@ function initDragSort() {
         const item = e.target.closest('.shortcut-item');
         if (!item) return;
         WidgetState.draggedItem = item;
+        // 浏览器会为被移动的元素重新应用动画规则从头重播，先摘掉 data-enter
+        // 使入场动画选择器失配，避免拖拽全程每换一次位就重播一遍入场
+        item.removeAttribute('data-enter');
         setTimeout(() => item.classList.add('dragging'), 0);
         e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('text/plain', item.dataset.id);
