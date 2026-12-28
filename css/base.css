@@ -29,6 +29,16 @@ html.i18n-loading body {
     visibility: hidden;
 }
 
+/* 入场动画时间线门控：CSS 动画在样式生效时即开始计时，而首绘要等全部脚本执行完，
+   慢设备上入场动画会先走掉一段（看起来从中途开始）。
+   anim-hold 期间冻结所有动画时间线，core.js 首屏渲染完成后移除该类，
+   全部入场动画从首帧统一起跑 */
+html.anim-hold *,
+html.anim-hold *::before,
+html.anim-hold *::after {
+    animation-play-state: paused !important;
+}
+
 body {
     font-family: var(--custom-font, "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
     min-height: 100vh;

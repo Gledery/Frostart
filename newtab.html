@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="i18n-loading">
+<html lang="zh-CN" class="i18n-loading anim-hold">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -34,6 +34,9 @@
             保证 body 显示的第一帧就是用户自己的外观（MV3 CSP 禁止内联脚本，必须外部文件同步加载）
          3. 其余脚本全部 defer：DOM 解析完即按文档顺序执行，依赖链顺序不变，
             DOMContentLoaded 仍等全部 defer 完成后才触发，初始化时序不受影响 -->
+    <!-- 入场动画门控：html.anim-hold 冻结全部动画时间线（规则在 base.css），
+         core.js 首屏渲染完成后移除——CSS 动画在样式生效时即开始计时而首绘要等脚本执行完，
+         不门控的话慢设备上入场动画会从中途开始 -->
     <!-- i18n 必须最先执行（defer 链首位）：语言判定与静态文案替换，且为后续所有 JS 提供 I18N.t -->
     <script src="js/i18n.js" defer></script>
     <script src="js/wp-cache.js"></script>

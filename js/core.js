@@ -123,6 +123,9 @@ function initializeApp() {
     initSettingsSearch();
     initPackager();
     initUpdateCheck();
+    // 首屏渲染完成，解除动画时间线冻结（newtab.html 静态挂上的 anim-hold）：
+    // 与首绘同一任务轮内解冻，全部入场动画从首帧统一起跑
+    document.documentElement.classList.remove('anim-hold');
 }
 
 /* =========================================
