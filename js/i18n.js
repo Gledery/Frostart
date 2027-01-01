@@ -364,6 +364,8 @@ const I18N = (function () {
 
         /* Kaomoji 消息池（数组） */
         'kaomoji.aria': '点我玩',
+        // 台词池的条目顺序与 kaomoji.js 中 lineFaces 的配对表情一一对应，
+        // 增删条目或调整顺序时必须同步修改 kaomoji.js
         'kaomoji.early': [
             '你在看我吗？',
             '你发现我了！',
@@ -407,20 +409,18 @@ const I18N = (function () {
             '好无聊啊......',
             '有人在吗？',
             '（打了个哈欠）',
-            '溜了溜了',
             '（发呆中）',
             '要不要聊聊天',
             '（看风景）',
             '芜湖~♪',
             '（开始数天花板上的格子）',
             '有没有人呀...',
-            '趁没人注意偷偷蹦一下',
             '（暗中观察）',
             '嘿嘿嘿...没人在看吧？',
-            '（开始原地转圈圈）',
             '无聊到想翻个跟头',
-            '（试图逃跑）',
-            '（假装自己是一朵蘑菇）'
+            '（假装自己是一朵蘑菇）',
+            '时间过得好慢......',
+            '（数羊中）'
         ],
         'kaomoji.wake': [
             '来啦来啦！',
@@ -825,6 +825,8 @@ const I18N = (function () {
 
         /* Kaomoji message pools (arrays) */
         'kaomoji.aria': 'Click to play',
+        // Pool entry order matches the paired face arrays in kaomoji.js lineFaces —
+        // keep them in sync when adding, removing or reordering entries
         'kaomoji.early': [
             'Are you looking at me?',
             'You found me!',
@@ -868,20 +870,18 @@ const I18N = (function () {
             'So bored......',
             'Anyone there?',
             '(yawn)',
-            'I\'m outta here',
             '(zoning out)',
             'Want to chat',
             '(watching the scenery)',
             'Woohoo~♪',
             '(counting ceiling tiles)',
             'Is anyone around...',
-            'Hop once while nobody\'s watching',
             '(watching from the shadows)',
             'Hehehe... nobody sees me?',
-            '(spinning in circles)',
             'Bored enough to do a flip',
-            '(trying to escape)',
-            '(pretending to be a mushroom)'
+            '(pretending to be a mushroom)',
+            'Time moves so slowly...',
+            '(counting sheep)'
         ],
         'kaomoji.wake': [
             'Coming, coming!',

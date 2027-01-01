@@ -1,5 +1,5 @@
 /* =========================================
-   kaomoji.js  —  角落颜文字（移植自 PhasWer corner-kaomoji）
+   kaomoji.js
    改造点：
    1. 暴露 initKaomoji() / destroyKaomoji() 供开关控制（Frostart 设置）
    2. 移除了原 pageWelcome（PhasWer 子页面欢迎语），Frostart 只有一个页面
@@ -11,22 +11,78 @@
 const KaomojiWidget = (function () {
     const defaultFace = '(・ω・)';
 
-    const facesEarly = [
-        '(・ω・)', '(≧▽≦)', '(ノ´▽`)ノ♪', '(￣▽￣)~*',
-        '(・∀・)', '(ﾟ∀ﾟ)', '(*´▽`*)', '(*´∇`*)',
-        '(≧∇≦)b', '(・ω・)ノ', '(o´ω`o)ﾉ', '(。・▽・。)'
-    ];
-    const facesMid = [
-        '(。・ω・。)', '(´・ω・`)', '(｀・ω・´)', '(〃￣︶￣)人(￣︶￣〃)',
-        '(─▽─)', '(´-ω-`)', '(￣ω￣)'
-    ];
-    const facesLate = [
-        '(Ｔ▽Ｔ)', '(つд⊂)', '(。_。)', '(・_・)',
-        '(　´_ゝ`)', '( ˘ω˘ )', '(－ω－)'
-    ];
+    // 表情与台词成对出现：以下五组表情数组与 i18n.js 中 kaomoji.xxx 的台词数组
+    // 按下标一一对应，调整台词条目的顺序或数量时必须同步调整这里的表情
+    const lineFaces = {
+        early: [
+            '(・ω・)',     // 你在看我吗？
+            '(ﾟ∀ﾟ)',      // 你发现我了！
+            '(￣▽￣)~*',   // 你点到我了，恭喜
+            '(´-ω-`)',    // 我在这待好久了...
+            '(o´ω`o)ﾉ',   // 今天也要加油啊awa
+            '(・∀・)',    // 要不要去喝杯水
+            '(。・▽・。)', // 你能陪我一下吗
+            '(￣ω￣)',    // 你是不是在摸鱼
+            '(・ω・)',    // 我偷偷观察你很久了
+            '(ﾟ∀ﾟ)',     // 你是怎么发现我的
+            '(´・ω・`)',  // 我好像被你点醒了
+            '(￣▽￣)~*',  // 嘿嘿，被你抓到了~
+            '(*/ω＼*)',   // 别...别一直盯着我看啦...
+            '(≧∇≦)b',    // 你好呀~今天过得怎么样？
+            '(≧▽≦)',     // 你每点我一下，我就开心一点
+            '(*´▽`*)',   // 偷偷告诉你，其实我很期待你来的
+            '(・∀・)',    // 鸢说让我好好看着这个项目...
+            '(｀・ω・´)', // 我在努力当一只合格的Kaomoji！
+            '(・ω・)'     // 你的鼠标好好玩，我能碰一下吗
+        ],
+        mid: [
+            '(Ｔ▽Ｔ)',    // 别点了别点了...
+            '(・_・)',    // 我只是一个无辜的颜文字
+            '(￣ω￣)',    // 你是不是闲得慌
+            '(￣ω￣)',    // 你的鼠标还好吗
+            '(つд⊂)',     // 我要被你点坏了
+            '(´;ω;`)',   // 头好晕...你点太快了
+            '(｀・ω・´)'  // 我也有脾气的！
+        ],
+        late: [
+            '(￣ω￣)',    // 再点一下试试
+            '(。_。)',    // 嗯...没有了，真的没有了
+            '(´・ω・`)',  // 已经没有更多彩蛋了啊喂...？
+            '(・_・)',    // 好吧，你赢了
+            '(－ω－)',    // ...（沉默）
+            '(´;ω;`)'    // 我已经...什么都不想说了
+        ],
+        idle: [
+            '(－ω－)',    // ......zzZ
+            '(´・ω・`)',  // 好无聊啊......
+            '(・_・)',    // 有人在吗？
+            '(￣ω￣)',    // （打了个哈欠）
+            '(。_。)',    // （发呆中）
+            '(´・ω・`)',  // 要不要聊聊天
+            '(￣ω￣)',    // （看风景）
+            '(≧▽≦)',     // 芜湖~♪
+            '(－ω－)',    // （开始数天花板上的格子）
+            '(・_・)',    // 有没有人呀...
+            '(・ω・)',    // （暗中观察）
+            '(￣▽￣)',    // 嘿嘿嘿...没人在看吧？
+            '(´-ω-`)',   // 无聊到想翻个跟头
+            '(。_。)',    // （假装自己是一朵蘑菇）
+            '(－ω－)',    // 时间过得好慢......
+            '(´-ω-`)'    // （数羊中）
+        ],
+        wake: [
+            '(≧▽≦)',     // 来啦来啦！
+            '(ﾟ∀ﾟ)',     // 啊！你回来了！
+            '(・ω・)',    // 嗯？什么事？
+            '(ﾟ∀ﾟ)',     // 我醒了！
+            '(Ｔ▽Ｔ)',    // 嗷！别吓我...
+            '(*´▽`*)'    // 你终于来了！
+        ]
+    };
 
-    // 消息池不做模块级缓存：用时直接从 I18N.tArray 取，
+    // 消息池不做模块级缓存：台词用时直接从 I18N.tArray 取，
     // 这样运行中切换语言，下一条气泡就是新语言
+    // idleFaces 是不说话时静默换脸的纯表情池
     const idleFaces = [
         '(－ω－) zzZ', '(´-ω-`)', '(。_。)', '(￣ω￣)',
         '(・_・)', '(　´_ゝ`)', '(´・ω・`)', '( ˘ω˘ )'
@@ -37,8 +93,7 @@ const KaomojiWidget = (function () {
     let bubbleEl = null;
 
     let clickCount = 0;
-    let lastFace = '';
-    let lastMessage = '';
+    let recentMsgs = [];
     let bubbleTimer = null;
     let idleResetTimer = null;
     let idleActionTimer = null;
@@ -146,8 +201,6 @@ const KaomojiWidget = (function () {
         }
     ];
 
-    const wakeFace = '(ﾟ∀ﾟ)';
-
     function pickUnique(arr, last) {
         if (arr.length <= 1) return arr[0];
         let choice;
@@ -159,10 +212,19 @@ const KaomojiWidget = (function () {
         return choice;
     }
 
-    function getStagePool(arrEarly, arrMid, arrLate, stage) {
-        if (stage >= 2) return arrLate;
-        if (stage >= 1) return arrMid;
-        return arrEarly;
+    // 按下标成对取出表情与台词，并记住最近说过的两条，避免短期内重样
+    function pickLine(key) {
+        const texts = I18N.tArray('kaomoji.' + key);
+        const faces = lineFaces[key];
+        let idx = 0;
+        let attempts = 0;
+        do {
+            idx = Math.floor(Math.random() * texts.length);
+            attempts++;
+        } while (recentMsgs.indexOf(texts[idx]) !== -1 && attempts < 10);
+        recentMsgs.push(texts[idx]);
+        if (recentMsgs.length > 2) recentMsgs.shift();
+        return { face: faces[idx % faces.length], text: texts[idx] };
     }
 
     function showBubble(text, duration) {
@@ -249,16 +311,14 @@ const KaomojiWidget = (function () {
         if (isIdle) {
             const r = Math.random();
             if (r < 0.35) {
-                lastFace = pickUnique(idleFaces, lastFace);
-                faceEl.textContent = lastFace;
-                lastMessage = pickUnique(I18N.tArray('kaomoji.idle'), lastMessage);
-                showBubble(lastMessage, 3000);
+                const line = pickLine('idle');
+                faceEl.textContent = line.face;
+                showBubble(line.text, 3000);
             } else if (r < 0.5) {
                 stopIdleWiggle();
                 naughtyActions[Math.floor(Math.random() * naughtyActions.length)]();
             } else {
-                lastFace = pickUnique(idleFaces, lastFace);
-                faceEl.textContent = lastFace;
+                faceEl.textContent = pickUnique(idleFaces, faceEl.textContent);
             }
             scheduleIdleAction(8000 + Math.random() * 10000);
             return;
@@ -268,10 +328,9 @@ const KaomojiWidget = (function () {
         wasIdle = true;
         stopIdleWiggle();
 
-        lastFace = pickUnique(idleFaces, lastFace);
-        faceEl.textContent = lastFace;
-        lastMessage = pickUnique(I18N.tArray('kaomoji.idle'), lastMessage);
-        showBubble(lastMessage, 3500);
+        const line = pickLine('idle');
+        faceEl.textContent = line.face;
+        showBubble(line.text, 3500);
         startIdleWiggle();
 
         scheduleIdleAction(6000 + Math.random() * 8000);
@@ -284,12 +343,10 @@ const KaomojiWidget = (function () {
             isIdle = false;
             wasIdle = false;
             clickCount++;
-            faceEl.textContent = wakeFace;
-            const wakeMsg = pickUnique(I18N.tArray('kaomoji.wake'), lastMessage);
+            const wakeLine = pickLine('wake');
+            faceEl.textContent = wakeLine.face;
             pop();
-            showBubble(wakeMsg);
-            lastMessage = wakeMsg;
-            lastFace = wakeFace;
+            showBubble(wakeLine.text);
             scheduleIdleReset();
             return;
         }
@@ -298,21 +355,10 @@ const KaomojiWidget = (function () {
         clickCount++;
 
         const stage = clickCount < 10 ? 0 : (clickCount < 24 ? 1 : 2);
-        const facePool = getStagePool(facesEarly, facesMid, facesLate, stage);
-        const msgPool = getStagePool(
-            I18N.tArray('kaomoji.early'),
-            I18N.tArray('kaomoji.mid'),
-            I18N.tArray('kaomoji.late'),
-            stage
-        );
-
-        lastFace = pickUnique(facePool, lastFace);
-        faceEl.textContent = lastFace;
-
-        lastMessage = pickUnique(msgPool, lastMessage);
-
+        const line = pickLine(stage === 0 ? 'early' : (stage === 1 ? 'mid' : 'late'));
+        faceEl.textContent = line.face;
         pop();
-        showBubble(lastMessage);
+        showBubble(line.text);
         scheduleIdleReset();
     }
 
@@ -345,6 +391,7 @@ const KaomojiWidget = (function () {
         el.addEventListener('keydown', onKeydown);
 
         clickCount = 0;
+        recentMsgs = [];
         isIdle = false;
         wasIdle = false;
         generation = 0;
@@ -366,6 +413,7 @@ const KaomojiWidget = (function () {
     function destroy() {
         active = false;
         clearAllTimers();
+        recentMsgs = [];
         cancelAnimationFrame(initFrame);
         if (el) {
             el.removeEventListener('click', onClick);
