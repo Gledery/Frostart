@@ -910,6 +910,7 @@ window.applyTheme = applyTheme;
 window.applyWallpaper = applyWallpaper;
 window.bindThemeButtons = bindThemeButtons;
 window.getEngineConfig = getEngineConfig;
+window.getEngineIconFile = getEngineIconFile;
 window.getEngineLabel = getEngineLabel;
 window.getPinnedEngines = getPinnedEngines;
 window.getResolvedTheme = getResolvedTheme;

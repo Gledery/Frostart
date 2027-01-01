@@ -81,6 +81,7 @@ const SettingsManager = {
         customEngines: [],
         searchInNewTab: false,
         openInNewTab: true,
+        searchSuggestions: true,
         shortcuts: [
             { id: 1, name: 'Google', url: 'https://www.google.com', icon: 'icons/search-engine/google.svg' },
             { id: 2, name: 'YouTube', url: 'https://www.youtube.com', icon: 'icons/search-engine/youtube.svg' },

@@ -266,6 +266,8 @@ html.theme-switching *:not(body):not(.wallpaper-layer):not(.wallpaper-image):not
     align-items: center;
     gap: 48px;
     width: 100%;
+    /* 搜索建议面板的定位宿主：面板独立于 search-box 以正常采样壁纸 */
+    position: relative;
 }
 
 /* .center-content 不再设置 max-width，快捷方式区域可按用户设定的 --icon-max-width 自由铺开

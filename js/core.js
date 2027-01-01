@@ -24,6 +24,17 @@ Frostart.state = {
     lastDateKey: '',              // 日期字符串缓存键
     cachedDateStr: '',            // 日期字符串缓存值
     lunarFmt: null,               // 农历 Intl 格式化器
+    // core.js：搜索建议
+    suggest: {
+        pendingQuery: '',         // 最近一次请求建议的输入
+        items: [],                // 当前面板渲染的条目 {type, label, sub, url}
+        activeIndex: -1,          // 键盘选中的条目下标
+        cache: new Map(),         // engineKey+query → 联想词数组的短时缓存
+        inputSeq: 0,              // 竞态序号：只渲染最后一次输入的结果
+        abort: null,              // 进行中的联想请求控制器
+        debounceTimer: null,      // 输入防抖计时器
+        composing: false,         // IME 组合输入中（拼音期间不拉建议）
+    },
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -109,6 +120,8 @@ function initializeApp() {
     if (SettingsManager.get('wallpaperMode') === 'bing') {
         whenIdle(() => refreshBingWallpaper());
     }
+    // 搜索建议端点空闲预热：提前建立连接并缓存一组结果，减少首次输入的等待
+    whenIdle(() => warmUpSuggestions());
     initSearchEngine();
     initFontSetting();
     initClockFont();
@@ -249,22 +262,212 @@ function applyLanguageChange() {
 function initSearch() {
     const searchInput = document.getElementById('search-input');
 
-    searchInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter' && searchInput.value.trim()) {
-            const engine = SettingsManager.get('searchEngine') || 'google';
-            const config = getEngineConfig(engine);
-            const query = encodeURIComponent(searchInput.value.trim());
-            const targetUrl = config.url + query;
-
-            if (SettingsManager.get('searchInNewTab')) {
-                window.open(targetUrl, '_blank', 'noopener');
-            } else {
-                window.location.href = targetUrl;
+    searchInput.addEventListener('keydown', (e) => {
+        const state = Frostart.state.suggest;
+        if (e.isComposing || state.composing) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            if (!state.items.length) return;
+            e.preventDefault();
+            setActiveSuggest(state.activeIndex + (e.key === 'ArrowDown' ? 1 : -1));
+        } else if (e.key === 'Enter') {
+            const active = state.activeIndex >= 0 ? state.items[state.activeIndex] : null;
+            if (active) {
+                e.preventDefault();
+                executeSuggestItem(active);
+            } else if (searchInput.value.trim()) {
+                navigateSearch(searchInput.value.trim());
+            }
+        } else if (e.key === 'Escape') {
+            const panel = document.getElementById('suggest-panel');
+            if (panel.classList.contains('show')) {
+                e.preventDefault();
+                hideSuggestPanel();
+            }
+        } else if (e.key === 'Tab') {
+            const active = state.activeIndex >= 0 ? state.items[state.activeIndex] : null;
+            if (active) {
+                e.preventDefault();
+                searchInput.value = active.label;
+                updateSuggestionsDebounced();
             }
         }
     });
 
+    searchInput.addEventListener('input', () => {
+        if (Frostart.state.suggest.composing) return;
+        updateSuggestionsDebounced();
+    });
+    // 拼音组合输入期间不拉建议，选词结束再统一刷新
+    searchInput.addEventListener('compositionstart', () => {
+        Frostart.state.suggest.composing = true;
+    });
+    searchInput.addEventListener('compositionend', () => {
+        Frostart.state.suggest.composing = false;
+        updateSuggestionsDebounced();
+    });
+    searchInput.addEventListener('focus', () => {
+        if (searchInput.value.trim() && Frostart.state.suggest.items.length) showSuggestPanel();
+    });
+    searchInput.addEventListener('blur', () => {
+        hideSuggestPanel();
+    });
+    // 面板位置在显示时按搜索框计算，窗口尺寸变化时重对齐
+    window.addEventListener('resize', () => {
+        if (document.getElementById('suggest-panel').classList.contains('show')) positionSuggestPanel();
+    });
+
     updateSearchEngineIndicator();
+}
+
+/* =========================================
+   搜索建议
+   联想词统一由 Bing 端点提供（域名已在 host_permissions 内，大陆网络可达，
+   且对无公开联想接口的引擎也能出词）；点击建议仍用当前选中的引擎搜索，
+   断网状态下回车行为不变
+   ========================================= */
+const SUGGEST_ENDPOINT = 'https://api.bing.com/osjson.aspx?query={q}';
+const SUGGEST_DEBOUNCE = 150;
+const SUGGEST_REMOTE_MAX = 8;    // 单次网络联想词上限
+const SUGGEST_PANEL_MAX = 10;    // 面板总条目上限
+const SUGGEST_CACHE_MAX = 60;    // 联想词缓存条目数上限
+
+/* 输入防抖后的建议刷新入口：本地结果即时渲染，网络联想异步补入 */
+function updateSuggestionsDebounced() {
+    const state = Frostart.state.suggest;
+    clearTimeout(state.debounceTimer);
+    state.debounceTimer = setTimeout(() => {
+        updateSuggestions(document.getElementById('search-input').value.trim());
+    }, SUGGEST_DEBOUNCE);
+}
+
+function updateSuggestions(query) {
+    const state = Frostart.state.suggest;
+    if (!SettingsManager.get('searchSuggestions')) { hideSuggestPanel(); return; }
+    state.pendingQuery = query;
+    if (!query) { hideSuggestPanel(); return; }
+
+    const cached = state.cache.get(query);
+    if (cached) { renderSuggestPanel(cached); return; }
+    fetchSuggestions(query);
+}
+
+function fetchSuggestions(query) {
+    const state = Frostart.state.suggest;
+    if (state.abort) state.abort.abort();
+    state.abort = new AbortController();
+    const seq = ++state.inputSeq;
+    fetch(SUGGEST_ENDPOINT.replace('{q}', encodeURIComponent(query)), { signal: state.abort.signal })
+        .then(res => res.ok ? res.json() : Promise.reject(new Error('http ' + res.status)))
+        .then(data => {
+            // 结果无论是否命中当前输入都进缓存，空闲预热的词条可被直接复用
+            const list = Array.isArray(data) && Array.isArray(data[1])
+                ? data[1].map(item => typeof item === 'string' ? item : (Array.isArray(item) ? item[0] : ''))
+                    .filter(Boolean).slice(0, SUGGEST_REMOTE_MAX)
+                : [];
+            state.cache.set(query, list);
+            if (state.cache.size > SUGGEST_CACHE_MAX) {
+                state.cache.delete(state.cache.keys().next().value);
+            }
+            if (seq !== state.inputSeq || state.pendingQuery !== query) return;
+            renderSuggestPanel(list);
+        })
+        .catch(() => { /* 断网或请求中断时静默降级，回车搜索不受影响 */ });
+}
+
+/* 空闲时预热联想端点：提前建立连接，首字母输入即时出词 */
+function warmUpSuggestions() {
+    if (SettingsManager.get('searchSuggestions')) fetchSuggestions('a');
+}
+
+/* 渲染网络联想词：过滤与输入重复的词条并去重 */
+function renderSuggestPanel(remoteList) {
+    const state = Frostart.state.suggest;
+    const query = state.pendingQuery;
+    if (!query || !remoteList) { hideSuggestPanel(); return; }
+
+    const texts = [];
+    remoteList.forEach(text => {
+        if (text !== query && !texts.includes(text) && texts.length < SUGGEST_PANEL_MAX) texts.push(text);
+    });
+    state.items = texts.map(text => ({ type: 'search', label: text }));
+    state.activeIndex = -1;
+
+    const panel = document.getElementById('suggest-panel');
+    if (!state.items.length) { hideSuggestPanel(); return; }
+
+    const engineIconFile = getEngineIconFile(SettingsManager.get('searchEngine') || 'google');
+    panel.innerHTML = state.items.map((item, index) =>
+        `<div class="suggest-item" data-index="${index}"><img class="suggest-item-icon" src="icons/search-engine/${engineIconFile}" alt=""><span class="suggest-item-text">${escapeHtml(item.label)}</span></div>`
+    ).join('');
+
+    panel.querySelectorAll('.suggest-item').forEach(el => {
+        // mousedown 阻止焦点转移，保证输入框 blur 不会先关掉面板
+        el.addEventListener('mousedown', (e) => e.preventDefault());
+        el.addEventListener('click', () => executeSuggestItem(state.items[parseInt(el.dataset.index)]));
+    });
+    showSuggestPanel();
+}
+
+function showSuggestPanel() {
+    positionSuggestPanel();
+    document.getElementById('suggest-panel').classList.add('show');
+    // 引擎切换弹窗与建议面板互斥，避免同视口玻璃面叠加
+    document.getElementById('engine-popup').classList.remove('show');
+}
+
+/* 面板独立于 search-box 采样壁纸，位置按搜索框实时对齐 */
+function positionSuggestPanel() {
+    const panel = document.getElementById('suggest-panel');
+    const box = document.getElementById('search-box');
+    const host = panel.offsetParent;
+    if (!box || !host) return;
+    const boxRect = box.getBoundingClientRect();
+    const hostRect = host.getBoundingClientRect();
+    panel.style.left = `${boxRect.left - hostRect.left}px`;
+    panel.style.width = `${boxRect.width}px`;
+    panel.style.top = `${boxRect.bottom - hostRect.top + 8}px`;
+}
+
+function hideSuggestPanel() {
+    document.getElementById('suggest-panel').classList.remove('show');
+    const state = Frostart.state.suggest;
+    state.activeIndex = -1;
+    if (state.abort) {
+        state.abort.abort();
+        state.abort = null;
+    }
+}
+
+function setActiveSuggest(index) {
+    const state = Frostart.state.suggest;
+    const count = state.items.length;
+    if (!count) return;
+    state.activeIndex = (index + count) % count;
+    document.querySelectorAll('#suggest-panel .suggest-item').forEach((el, i) => {
+        el.classList.toggle('active', i === state.activeIndex);
+    });
+}
+
+function executeSuggestItem(item) {
+    hideSuggestPanel();
+    if (item) navigateSearch(item.label);
+}
+
+/* 搜索框回车：走当前引擎搜索 */
+function navigateSearch(query) {
+    const engine = SettingsManager.get('searchEngine') || 'google';
+    const config = getEngineConfig(engine);
+    navigateSearchUrl(config.url + encodeURIComponent(query));
+}
+
+function navigateSearchUrl(url) {
+    // 边界防御：只放行 http/https，拦截输入形态伪装出的其他协议
+    if (!/^https?:\/\//i.test(url)) return;
+    if (SettingsManager.get('searchInNewTab')) {
+        window.open(url, '_blank', 'noopener');
+    } else {
+        window.location.href = url;
+    }
 }
 
 function initWidthUnitToggle() {

@@ -34,13 +34,18 @@
     position: relative;
     border-radius: var(--search-radius);
     box-shadow: var(--shadow-md), var(--glass-edge-glow);
-    opacity: 0;
-    animation: enter-fade-up var(--time-slow) var(--easing-enter) forwards;
+    /* 玻璃面的入场动画用 backwards：结束后动画不再保持生效，
+       元素不会成为 backdrop root，内部毛玻璃面板（建议/引擎弹窗）才能正常采样壁纸；
+       基础透明度由 .glass-effect 的 --glass-opacity 提供 */
+    animation: enter-fade-up var(--time-slow) var(--easing-enter) backwards;
     animation-delay: 0.3s;
     transition:
         transform var(--time-fast) ease,
         box-shadow var(--time-normal) ease;
     will-change: transform, box-shadow;
+    /* 显式层叠：will-change 创建的层叠上下文与图标的玻璃层按 DOM 顺序竞争，
+       建议面板向下弹出会被图标遮挡，整个搜索框需要压在快捷方式区之上 */
+    z-index: 100;
 }
 
 @media (hover: hover) {
@@ -153,6 +158,77 @@
     height: 24px;
     object-fit: contain;
     border-radius: 6px;
+}
+
+/* 搜索建议下拉（毛玻璃，配方与 engine-popup 一致，显示时与其互斥）。
+   DOM 独立于 search-box（嵌套在玻璃面内会采样不到壁纸），
+   left/top/width 由 positionSuggestPanel 按搜索框实时对齐 */
+.suggest-panel {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xl), var(--glass-edge-glow-elevated);
+    border: 1px solid var(--border-glass);
+    background-color: var(--bg-primary);
+    backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
+    -webkit-backdrop-filter: saturate(var(--saturation-amount)) blur(var(--blur-amount));
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+    pointer-events: none;
+    transition:
+        opacity var(--time-fast) var(--easing-enter),
+        transform var(--time-fast) var(--easing-enter);
+    z-index: 100;
+}
+
+.suggest-panel.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.suggest-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition:
+        background-color var(--time-fast) var(--easing-standard),
+        transform var(--time-fast) var(--easing-elastic);
+}
+
+@media (hover: hover) {
+    .suggest-item:hover {
+        background-color: var(--bg-hover);
+    }
+}
+
+.suggest-item:active {
+    transform: scale(0.98);
+}
+
+.suggest-item.active {
+    background-color: var(--bg-active);
+}
+
+.suggest-item-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.suggest-item-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .search-icon {

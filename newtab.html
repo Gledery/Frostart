@@ -48,7 +48,7 @@
                 <span id="date" class="date"></span>
             </div>
 
-            <div class="search-box glass-effect">
+            <div class="search-box glass-effect" id="search-box">
                 <div class="search-engine-indicator" id="search-engine-indicator" data-i18n-aria="engine.aria" role="button" tabindex="0"></div>
                 <div class="engine-popup glass-effect" id="engine-popup"></div>
                 <svg class="search-icon icon" viewBox="0 0 24 24" aria-hidden="true"><use href="icons/ui-sprite.svg#search"/></svg>
@@ -56,6 +56,9 @@
                 <kbd class="search-kbd" data-i18n-title="search.kbdTitle" title="按 / 键快速聚焦搜索框">/</kbd>
             </div>
 
+            <!-- 建议面板独立于 search-box：祖先玻璃面的 backdrop-filter 会成为后代的
+                 backdrop root，嵌套时面板采样不到壁纸，毛玻璃失效；位置由 JS 对齐搜索框 -->
+            <div class="suggest-panel glass-effect" id="suggest-panel"></div>
             <div class="shortcuts-container" id="shortcuts-container" role="navigation" data-i18n-aria="shortcuts.aria"></div>
         </section>
     </main>
@@ -515,6 +518,16 @@
                                 <span class="switch-slider"></span>
                             </label>
                         </div>
+                    </div>
+                    <div class="setting-item setting-item--stack">
+                        <div class="switch-row">
+                            <span class="setting-label" data-i18n="search.suggestions">搜索建议</span>
+                            <label class="switch">
+                                <input type="checkbox" id="search-suggestions">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-hint" data-i18n="search.suggestionsHint">输入时显示联想词与网址补全，按上下键选择，回车打开</div>
                     </div>
                     </div>
                 </div>

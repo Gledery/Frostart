@@ -308,6 +308,14 @@ function initSwitches() {
             document.body.classList.toggle('icon-glass', iconGlassToggle.checked);
         });
     }
+
+    const searchSuggestionsToggle = document.getElementById('search-suggestions');
+    if (searchSuggestionsToggle) {
+        searchSuggestionsToggle.addEventListener('change', () => {
+            SettingsManager.set('searchSuggestions', searchSuggestionsToggle.checked);
+            if (!searchSuggestionsToggle.checked) hideSuggestPanel();
+        });
+    }
 }
 
 function updateSwitchUI(settings) {
@@ -328,6 +336,9 @@ function updateSwitchUI(settings) {
 
     const iconGlassToggle = document.getElementById('icon-glass-toggle');
     if (iconGlassToggle) iconGlassToggle.checked = settings.iconGlass !== false;
+
+    const searchSuggestionsToggle = document.getElementById('search-suggestions');
+    if (searchSuggestionsToggle) searchSuggestionsToggle.checked = settings.searchSuggestions !== false;
 }
 
 /* =========================================
