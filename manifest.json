@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Frostart",
   "version": "1.7.1",
-  "description": "一款基于毛玻璃设计美学的浏览器新标签页插件",
+  "description": "一款可高度自定义的本地毛玻璃浏览器首页插件~",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
   },
