@@ -84,7 +84,7 @@
 - **`manifest.json` 的 `version` 字段决定扩展自报的当前版本号**。只有维护者在正式发版时改
 - **自动更新检测的数据源是 GitHub Releases API**（`/repos/Gledery/Frostart/releases/latest`），不是读 GitHub 上的 `manifest.json`——这条在 [core.js](./js/core.js) 更新检查段和 [changelog.js](./js/changelog.js) `1.1.1` 条目里有记录。只有**正式发布**的 Release 才会被识别，main 分支上的开发中版本不会被推给用户。版本号从 Release 的 `tag_name`（形如 `v1.1.1`）解析，所以**发版时 Release tag 必须和 `manifest.json` 的 version 保持一致**
 - **代码内的当前版本号从 [changelog.js](./js/changelog.js) 派生**：`SettingsManager.VERSION` 直接读 `versions[0].version`，不要在别处再硬编码版本字符串，避免多处不同步
-- **changelog 条目统一格式**：「类别：简述」，类别固定为下面九种（完整说明见 [CONTRIBUTING.md](./CONTRIBUTING.md)）：
+- **changelog 条目统一格式**：「类别：简述」，类别固定为下面十种（完整说明见 [CONTRIBUTING.md](./CONTRIBUTING.md)）：
 
   | 类别 | 含义 |
   |------|------|
@@ -97,6 +97,9 @@
   | 规范化 | 统一格式或规范 |
   | 样式 | 纯视觉设计调整 |
   | 移除 | 移除功能或元素 |
+  | 文档 | README、CONTRIBUTING 等文档改动 |
+
+  发版 commit 统一用「更新：发布X.Y.Z」，「更新」仅限发版 commit 使用，不是 changelog 条目类别
 
 - 你的改动如果涉及用户可感知的变化，在 PR 里注明即可，**维护者会负责更新 changelog 和版本号**
 - **发版要点**：Release tag 必须与 `manifest.json` 的 `version` 保持一致；正式 Release 手动上传安装 ZIP 作为资产（网页版下载入口优先拉它）；推送 `v*` 到 release 分支触发网页版部署
